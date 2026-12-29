@@ -253,5 +253,5 @@ def main() -> None:
     construir_xmltv(resultados)
     total = sum(len(p) for _, p in resultados)
     print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
-if name == "main":
-main()
+if __name__ == "__main__":
+    main()
