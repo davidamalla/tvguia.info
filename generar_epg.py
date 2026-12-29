@@ -25,6 +25,11 @@ K_CAT = ("category", "categoria", "genre", "genero", "type", "tipo")
 
 RE_ESC = re.compile(r'"((?:\\.|[^"\\])*\\"channelId\\"(?:\\.|[^"\\])*)"')
 RE_CH = re.compile(r'\\?"channelId\\?"\s*:\s*\\?"([^"\\]+)\\?"')
+RE_DIA = re.compile(
+    r"(manana|hoy|fecha=|date=|day=|\d{4}-\d{2}-\d{2}|"
+    r"lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
+    re.I,
+)
 
 
 def fmt_xmltv(dt: datetime) -> str:
@@ -60,9 +65,7 @@ def norm_url(val) -> str:
     val = val.strip().replace("\\/", "/")
     if val.startswith("//"):
         return "https:" + val
-    if val.startswith(("http://", "https://")):
-        return val
-    return urljoin(BASE_URL, val)
+    return val if val.startswith(("http://", "https://")) else urljoin(BASE_URL, val)
 
 
 def pick(d: dict, keys: tuple[str, ...]):
@@ -127,9 +130,9 @@ def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
                 cat = cat[0]
             if isinstance(cat, dict):
                 cat = pick(cat, ("name", "nombre", "label", "title"))
-            ch_prog = ch_v.strip() if isinstance(ch_v, str) and ch_v.strip() else ch_actual
+            ch_p = ch_v.strip() if isinstance(ch_v, str) and ch_v.strip() else ch_actual
             progs.append({
-                "channel_id": ch_prog,
+                "channel_id": ch_p,
                 "start": ini,
                 "stop": fin,
                 "title": titulo.strip(),
@@ -147,12 +150,23 @@ def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
     return ch_actual
 
 
-def obtener_canales(session: requests.Session) -> list[dict]:
-    r = session.get(BASE_URL, headers=HEADERS, timeout=25)
+def urls_dias(html_text: str, url_base: str) -> list[str]:
+    soup = BeautifulSoup(html_text, "html.parser")
+    base = url_base.rstrip("/")
+    extras = []
+    for a in soup.select("a[href]"):
+        dest = urljoin(url_base, a["href"].strip())
+        if dest.rstrip("/") != base and dest.startswith(base) and RE_DIA.search(dest):
+            if dest not in extras:
+                extras.append(dest)
+    return extras[:7]
+
+
+def obtener_canales(s: requests.Session) -> list[dict]:
+    r = s.get(BASE_URL, headers=HEADERS, timeout=25)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
-    canales = {}
-    pref = "Programación de "
+    canales, pref = {}, "Programación de "
     for a in soup.select("a[href]"):
         txt = a.get_text(" ", strip=True)
         if not txt.startswith(pref):
@@ -166,15 +180,25 @@ def obtener_canales(session: requests.Session) -> list[dict]:
 
 
 def obtener_parrilla(canal: dict) -> tuple[dict, list[dict]]:
-    time.sleep(0.15)
+    time.sleep(0.08)
     r = requests.get(canal["url"], headers=HEADERS, timeout=25)
     r.raise_for_status()
+    htmls = [r.text]
+    for u_dia in urls_dias(r.text, canal["url"]):
+        time.sleep(0.08)
+        try:
+            rd = requests.get(u_dia, headers=HEADERS, timeout=25)
+            if rd.ok:
+                htmls.append(rd.text)
+        except Exception:
+            pass
     progs, ch_det = [], None
-    for obj in extraer_jsons(r.text):
-        ch_det = recorrer(obj, ch_det, progs) or ch_det
-    if not ch_det:
-        m = RE_CH.search(r.text)
-        ch_det = m.group(1).strip() if m else None
+    for doc in htmls:
+        for obj in extraer_jsons(doc):
+            ch_det = recorrer(obj, ch_det, progs) or ch_det
+        if not ch_det:
+            m = RE_CH.search(doc)
+            ch_det = m.group(1).strip() if m else None
     if ch_det:
         canal["channel_id"] = ch_det
     vistos, limpios = set(), []
@@ -229,7 +253,7 @@ def main() -> None:
         canales = obtener_canales(s)
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         futs = [pool.submit(obtener_parrilla, c) for c in canales]
         for f in as_completed(futs):
             try:
