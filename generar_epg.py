@@ -1,14 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip
-import json
-import re
-import threading
-import time
+import gzip, json, re, threading, time
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
-
 from bs4 import BeautifulSoup
 import requests
 
@@ -83,8 +78,7 @@ def pick(d: dict, keys: tuple[str, ...]):
     return None
 
 def extraer_jsons(html_text: str) -> list:
-    objs = []
-    dec = json.JSONDecoder()
+    objs, dec = [], json.JSONDecoder()
     for raw in RE_SCRIPT.findall(html_text):
         if "channelId" not in raw:
             continue
@@ -125,11 +119,9 @@ def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
                 except (TypeError, ValueError):
                     mins = 30.0
                 fin = ini + timedelta(minutes=max(mins, 1.0))
-            desc = pick(nodo, K_DESC)
-            img = pick(nodo, K_IMG)
+            desc, img, cat = pick(nodo, K_DESC), pick(nodo, K_IMG), pick(nodo, K_CAT)
             if isinstance(img, dict):
                 img = pick(img, ("url", "src", "vertical", "horizontal"))
-            cat = pick(nodo, K_CAT)
             if isinstance(cat, list) and cat:
                 cat = cat[0]
             if isinstance(cat, dict):
@@ -155,8 +147,7 @@ def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
 
 def urls_dias(html_text: str, url_base: str) -> list[str]:
     soup = BeautifulSoup(html_text, "lxml")
-    base = url_base.rstrip("/")
-    extras = []
+    base, extras = url_base.rstrip("/"), []
     for a in soup.select("a[href]"):
         dest = urljoin(url_base, a["href"].strip())
         if dest.rstrip("/") != base and dest.startswith(base) and RE_DIA.search(dest):
@@ -253,15 +244,14 @@ def main() -> None:
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
     with ThreadPoolExecutor(max_workers=12) as pool:
-        futs = [pool.submit(obtener_parrilla, c) for c in canales]
-        for f in as_completed(futs):
+        for f in as_completed([pool.submit(obtener_parrilla, c) for c in canales]):
             try:
                 resultados.append(f.result())
             except Exception as exc:
                 print(f"Error en canal: {exc}")
     resultados.sort(key=lambda x: x[0]["channel_id"].lower())
     construir_xmltv(resultados)
- total = sum(len(p) for _, p in resultados)
-print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
+    total = sum(len(p) for _, p in resultados)
+    print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
 if name == "main":
 main()
