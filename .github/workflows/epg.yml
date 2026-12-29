@@ -22,6 +22,21 @@ jobs:
       - name: Instalar dependencias
         run: pip install requests beautifulsoup4 lxml
 
+      - name: Generar canales.txt desde Secret
+        env:
+          M3U_CONTENT: ${{ secrets.M3U_CONTENT }}
+          M3U_URL: ${{ secrets.M3U_URL }}
+        run: |
+          if [ -n "$M3U_CONTENT" ]; then
+            printf '%s\n' "$M3U_CONTENT" > lista.m3u
+          elif [ -n "$M3U_URL" ]; then
+            curl -fsSL "$M3U_URL" -o lista.m3u
+          fi
+          if [ -f lista.m3u ]; then
+            python m3u_a_canales.py
+            rm -f lista.m3u
+          fi
+
       - name: Guardar copia previa para ultimas 24h
         run: |
           if [ -f epg.xml.gz ]; then
@@ -30,6 +45,9 @@ jobs:
 
       - name: Generar epg.xml y epg.xml.gz
         run: python generar_epg.py
+
+      - name: Limpiar canales.txt temporal
+        run: rm -f canales.txt
 
       - name: Fusionar ultimas 24 horas previas
         run: |
@@ -102,7 +120,7 @@ jobs:
       - name: Publicar en el repositorio
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@https://github.com"
           git add epg.xml epg.xml.gz
           git diff --cached --quiet || (
             git commit -m "Actualizar EPG XMLTV" && git push
