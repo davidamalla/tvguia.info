@@ -1,4 +1,4 @@
-name: Generar EPG XML
+name: Generar EPG XMLTV completo
 
 on:
   schedule:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -21,12 +22,12 @@ jobs:
       - name: Instalar dependencias
         run: pip install requests beautifulsoup4
 
-      - name: Generar XML
+      - name: Generar epg.xml y epg.xml.gz
         run: python generar_epg.py
 
-      - name: Guardar epg.xml en el repo
+      - name: Publicar en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add epg.xml
-          git diff --cached --quiet || (git commit -m "Actualizar EPG" && git push)
+          git add epg.xml epg.xml.gz
+          git diff --cached --quiet || (git commit -m "Actualizar EPG XMLTV" && git push)
