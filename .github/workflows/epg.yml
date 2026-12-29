@@ -30,7 +30,8 @@ jobs:
           if [ -n "$M3U_CONTENT" ]; then
             printf '%s\n' "$M3U_CONTENT" > lista.m3u
           elif [ -n "$M3U_URL" ]; then
-            curl -fsSL "$M3U_URL" -o lista.m3u
+            URL_LIMPIA="$(printf '%s' "$M3U_URL" | tr -d '\r\n' | sed -e 's/^[[:space:]"]*//' -e 's/[[:space:]"]*$//')"
+            curl -fsSL "$URL_LIMPIA" -o lista.m3u
           fi
           if [ -f lista.m3u ]; then
             python m3u_a_canales.py
