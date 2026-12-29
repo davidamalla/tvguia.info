@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import gzip
 import json
 import re
+import threading
 import time
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
@@ -14,6 +15,7 @@ import requests
 BASE_URL = "https://tvguia.info"
 TZ = ZoneInfo("Europe/Madrid")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)"}
+_LOCAL = threading.local()
 
 K_TITLE = ("title", "titulo", "name", "nombre", "programTitle", "programa")
 K_START = ("start", "startTime", "start_time", "inicio", "horaInicio", "begin")
@@ -25,17 +27,25 @@ K_CAT = ("category", "categoria", "genre", "genero", "type", "tipo")
 
 RE_ESC = re.compile(r'"((?:\\.|[^"\\])*\\"channelId\\"(?:\\.|[^"\\])*)"')
 RE_CH = re.compile(r'\\?"channelId\\?"\s*:\s*\\?"([^"\\]+)\\?"')
+RE_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script>", re.I | re.S)
 RE_DIA = re.compile(
-    r"(manana|hoy|fecha=|date=|day=|\d{4}-\d{2}-\d{2}|"
+    r"(manana|fecha=|date=|day=|\d{4}-\d{2}-\d{2}|"
     r"lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
     re.I,
 )
 
+def get_session() -> requests.Session:
+    if not hasattr(_LOCAL, "session"):
+        s = requests.Session()
+        adp = requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16)
+        s.mount("https://", adp)
+        s.headers.update(HEADERS)
+        _LOCAL.session = s
+    return _LOCAL.session
 
 def fmt_xmltv(dt: datetime) -> str:
     dt = dt.replace(tzinfo=TZ) if dt.tzinfo is None else dt.astimezone(TZ)
     return dt.strftime("%Y%m%d%H%M%S %z")
-
 
 def parse_dt(val) -> datetime | None:
     if val in (None, ""):
@@ -58,7 +68,6 @@ def parse_dt(val) -> datetime | None:
             continue
     return None
 
-
 def norm_url(val) -> str:
     if not val or not isinstance(val, str):
         return ""
@@ -67,21 +76,17 @@ def norm_url(val) -> str:
         return "https:" + val
     return val if val.startswith(("http://", "https://")) else urljoin(BASE_URL, val)
 
-
 def pick(d: dict, keys: tuple[str, ...]):
     for k in keys:
         if d.get(k) not in (None, "", [], {}):
             return d[k]
     return None
 
-
 def extraer_jsons(html_text: str) -> list:
     objs = []
-    soup = BeautifulSoup(html_text, "html.parser")
     dec = json.JSONDecoder()
-    for sc in soup.find_all("script"):
-        raw = sc.string or sc.get_text()
-        if not raw or "channelId" not in raw:
+    for raw in RE_SCRIPT.findall(html_text):
+        if "channelId" not in raw:
             continue
         cands = [raw]
         for lit in RE_ESC.findall(raw):
@@ -102,7 +107,6 @@ def extraer_jsons(html_text: str) -> list:
                         pass
                 i += 1
     return objs
-
 
 def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
     if isinstance(nodo, dict):
@@ -149,9 +153,8 @@ def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
                 ch_actual = recorrer(it, ch_actual, progs)
     return ch_actual
 
-
 def urls_dias(html_text: str, url_base: str) -> list[str]:
-    soup = BeautifulSoup(html_text, "html.parser")
+    soup = BeautifulSoup(html_text, "lxml")
     base = url_base.rstrip("/")
     extras = []
     for a in soup.select("a[href]"):
@@ -161,11 +164,10 @@ def urls_dias(html_text: str, url_base: str) -> list[str]:
                 extras.append(dest)
     return extras[:7]
 
-
-def obtener_canales(s: requests.Session) -> list[dict]:
-    r = s.get(BASE_URL, headers=HEADERS, timeout=25)
+def obtener_canales() -> list[dict]:
+    r = get_session().get(BASE_URL, timeout=25)
     r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    soup = BeautifulSoup(r.text, "lxml")
     canales, pref = {}, "Programación de "
     for a in soup.select("a[href]"):
         txt = a.get_text(" ", strip=True)
@@ -178,16 +180,16 @@ def obtener_canales(s: requests.Session) -> list[dict]:
         canales[url] = {"channel_id": nombre, "name": nombre, "url": url, "logo": logo}
     return list(canales.values())
 
-
 def obtener_parrilla(canal: dict) -> tuple[dict, list[dict]]:
-    time.sleep(0.08)
-    r = requests.get(canal["url"], headers=HEADERS, timeout=25)
+    s = get_session()
+    time.sleep(0.02)
+    r = s.get(canal["url"], timeout=20)
     r.raise_for_status()
     htmls = [r.text]
     for u_dia in urls_dias(r.text, canal["url"]):
-        time.sleep(0.08)
+        time.sleep(0.02)
         try:
-            rd = requests.get(u_dia, headers=HEADERS, timeout=25)
+            rd = s.get(u_dia, timeout=20)
             if rd.ok:
                 htmls.append(rd.text)
         except Exception:
@@ -211,7 +213,6 @@ def obtener_parrilla(canal: dict) -> tuple[dict, list[dict]]:
             limpios.append(p)
     limpios.sort(key=lambda x: x["start"])
     return canal, limpios
-
 
 def construir_xmltv(resultados: list[tuple[dict, list[dict]]]) -> None:
     tv = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"})
@@ -247,13 +248,11 @@ def construir_xmltv(resultados: list[tuple[dict, list[dict]]]) -> None:
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(xml_bytes)
 
-
 def main() -> None:
-    with requests.Session() as s:
-        canales = obtener_canales(s)
+    canales = obtener_canales()
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         futs = [pool.submit(obtener_parrilla, c) for c in canales]
         for f in as_completed(futs):
             try:
@@ -262,9 +261,7 @@ def main() -> None:
                 print(f"Error en canal: {exc}")
     resultados.sort(key=lambda x: x[0]["channel_id"].lower())
     construir_xmltv(resultados)
-    total = sum(len(p) for _, p in resultados)
-    print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
-
-
-if __name__ == "__main__":
-    main()
+ total = sum(len(p) for _, p in resultados)
+print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
+if name == "main":
+main()
