@@ -1,3 +1,115 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+import gzip
+import json
+import re
+import threading
+from urllib.parse import urljoin
+import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
+
+from bs4 import BeautifulSoup
+import requests
+
+BASE_URL = "https://tvguia.info"
+TZ = ZoneInfo("Europe/Madrid")
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)"}
+_LOCAL = threading.local()
+
+K_TITLE = ("title", "titulo", "name", "nombre", "programTitle", "programa")
+K_START = ("start", "startTime", "start_time", "inicio", "horaInicio", "begin")
+K_END = ("stop", "end", "endTime", "end_time", "fin", "horaFin")
+K_DUR = ("duration", "duracion", "durationMinutes", "minutes")
+K_DESC = ("description", "descripcion", "desc", "synopsis", "sinopsis", "summary")
+K_IMG = ("image", "imagen", "poster", "cover", "thumbnail", "thumb", "img", "icon")
+K_CAT = ("category", "categoria", "genre", "genero", "type", "tipo")
+K_SUB = ("subtitle", "subtitulo", "subTitle", "episodeTitle", "episodio")
+K_YEAR = ("year", "anio", "año", "releaseYear", "release_year")
+K_AGE = ("age", "edad", "ageRating", "ratingAge", "classification", "calificacion")
+K_SCORE = ("rating", "score", "valoracion", "puntuacion", "imdb", "nota")
+
+RE_ESC = re.compile(r'"((?:\\.|[^"\\])*\\"channelId\\"(?:\\.|[^"\\])*)"')
+RE_CH = re.compile(r'\\?"channelId\\?"\s*:\s*\\?"([^"\\]+)\\?"')
+RE_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script>", re.I | re.S)
+RE_DIA = re.compile(
+    r"(manana|fecha=|date=|day=|\d{4}-\d{2}-\d{2}|"
+    r"lunes|martes|miercoles|jueves|viernes|sabado|domingo)",
+    re.I,
+)
+
+
+def get_session() -> requests.Session:
+    if not hasattr(_LOCAL, "session"):
+        s = requests.Session()
+        s.mount("https://", requests.adapters.HTTPAdapter(16, 16))
+        s.headers.update(HEADERS)
+        _LOCAL.session = s
+    return _LOCAL.session
+
+
+def fmt_xmltv(dt: datetime) -> str:
+    dt = dt.replace(tzinfo=TZ) if dt.tzinfo is None else dt.astimezone(TZ)
+    return dt.strftime("%Y%m%d%H%M%S %z")
+
+
+def parse_dt(val) -> datetime | None:
+    if val in (None, ""):
+        return None
+    if isinstance(val, (int, float)) or str(val).isdigit():
+        num = float(val)
+        return datetime.fromtimestamp(num / 1000 if num > 1e12 else num, tz=TZ)
+    txt = str(val).strip()
+    if txt.endswith("Z"):
+        txt = txt[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(txt)
+        return dt if dt.tzinfo else dt.replace(tzinfo=TZ)
+    except ValueError:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M"):
+        try:
+            return datetime.strptime(txt, fmt).replace(tzinfo=TZ)
+        except ValueError:
+            pass
+    return None
+
+
+def norm_url(val) -> str:
+    if not val or not isinstance(val, str):
+        return ""
+    val = val.strip().replace("\\/", "/")
+    if val.startswith("//"):
+        return "https:" + val
+    return val if val.startswith(("http://", "https://")) else urljoin(BASE_URL, val)
+
+
+def pick(d: dict, keys: tuple[str, ...]):
+    return next((d[k] for k in keys if d.get(k) not in (None, "", [], {})), None)
+
+
+def extraer_jsons(html_text: str) -> list:
+    objs, dec = [], json.JSONDecoder()
+    for raw in RE_SCRIPT.findall(html_text):
+        if "channelId" not in raw:
+            continue
+        cands = [raw]
+        for lit in RE_ESC.findall(raw):
+            try:
+                cands.append(json.loads(f'"{lit}"'))
+            except Exception:
+                cands.append(lit.replace('\\"', '"').replace("\\\\", "\\"))
+        for txt in cands:
+            i, n = 0, len(txt)
+            while i < n:
+                if txt[i] in "{[":
+                    try:
+                        obj, i = dec.raw_decode(txt, i)
+                        objs.append(obj)
+                        continue
+                    except json.JSONDecodeError:
+                        pass
+                i += 1
+    return objs
 def recorrer(nodo, ch_actual: str | None, progs: list[dict]) -> str | None:
     if isinstance(nodo, dict):
         ch_v = nodo.get("channelId")
@@ -58,7 +170,7 @@ def urls_dias(html_text: str, url_base: str) -> list[str]:
         if dest.rstrip("/") != base and dest.startswith(base) and RE_DIA.search(dest):
             if dest not in extras:
                 extras.append(dest)
-    return extras[:7]
+    return extras[:2]
 
 
 def obtener_canales() -> list[dict]:
@@ -79,12 +191,10 @@ def obtener_canales() -> list[dict]:
 
 def obtener_parrilla(canal: dict) -> tuple[dict, list[dict]]:
     s = get_session()
-    time.sleep(0.02)
     r = s.get(canal["url"], timeout=20)
     r.raise_for_status()
     htmls = [r.text]
     for u_dia in urls_dias(r.text, canal["url"]):
-        time.sleep(0.02)
         try:
             rd = s.get(u_dia, timeout=20)
             if rd.ok:
