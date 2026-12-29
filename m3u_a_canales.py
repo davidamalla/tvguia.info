@@ -2,8 +2,11 @@ from pathlib import Path
 import re
 import unicodedata
 
-RE_EXTINF = re.compile(r"^#?\s*EXTINF\s*:", re.I)
-RE_TVG_ID = re.compile(r'tvg[-\s]+id\s*=\s*"([^"]+)"', re.I)
+RE_BLOQUE = re.compile(r"(?:#?\s*EXTINF\s*:)([^\r\n]+)", re.I)
+RE_TVG_ID = re.compile(
+    r"""tvg[-\s]+id\s*=\s*\\?["'”]([^"'”\\]+)""",
+    re.I,
+)
 RE_SUFIJOS = re.compile(r"\s+(hd|fhd|uhd|4k|sd|hdr|hevc)$", re.I)
 RE_DOMINIO = re.compile(r"\.(es|hn|us|cr)$", re.I)
 
@@ -41,18 +44,24 @@ def generar_canales(ruta_m3u: str = "lista.m3u", salida: str = "canales.txt") ->
             raise FileNotFoundError("No se encontró ningún archivo .m3u en el repo.")
         archivo = encontrados[0]
 
+    crudo = archivo.read_text(encoding="utf-8", errors="ignore")
+    crudo = crudo.replace("”", '"').replace("“", '"')
+    crudo = re.sub(r"(?<!\n)(#?\s*EXTINF\s*:)", r"\n\1", crudo, flags=re.I)
+
     mapeo: dict[str, str] = {}
-    for linea in archivo.read_text(encoding="utf-8", errors="ignore").splitlines():
-        txt = linea.strip().replace("”", '"').replace("“", '"')
-        if not RE_EXTINF.match(txt):
+    for cabecera in RE_BLOQUE.findall(crudo):
+        m = RE_TVG_ID.search(cabecera)
+        if m:
+            tvg_id = m.group(1).strip()
+        elif "," in cabecera:
+            tvg_id = cabecera.rsplit(",", 1)[-1].strip()
+        else:
             continue
-        m = RE_TVG_ID.search(txt)
-        if not m:
-            continue
-        tvg_id = m.group(1).strip()
-        if not tvg_id or tvg_id in mapeo:
-            continue
-        mapeo[tvg_id] = nombre_para_tvguia(tvg_id)
+        if tvg_id and tvg_id not in mapeo:
+            mapeo[tvg_id] = nombre_para_tvguia(tvg_id)
+
+    if not mapeo:
+        raise SystemExit(f"0 canales detectados en {archivo.name} ({len(crudo)} bytes)")
 
     lineas = [f"{web} = {tvg_id}" for tvg_id, web in mapeo.items()]
     Path(salida).write_text("\n".join(lineas) + "\n", encoding="utf-8")
