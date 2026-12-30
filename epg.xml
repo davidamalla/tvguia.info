@@ -1,0 +1,501 @@
+<?xml version='1.0' encoding='utf-8'?>
+<tv generator-info-name="tvguia-xmltv">
+  <channel id="24 Horas">
+    <display-name lang="es">24h</display-name>
+  </channel>
+  <channel id="3CatInfo">
+    <display-name lang="es">3CatInfo</display-name>
+  </channel>
+  <channel id="7teleValencia">
+    <display-name lang="es">7teleValencia</display-name>
+  </channel>
+  <channel id="acontra+">
+    <display-name lang="es">acontra+</display-name>
+  </channel>
+  <channel id="AMC Break">
+    <display-name lang="es">AMC Break</display-name>
+  </channel>
+  <channel id="AMC Crime">
+    <display-name lang="es">AMC Crime</display-name>
+  </channel>
+  <channel id="AMC HD">
+    <display-name lang="es">AMC</display-name>
+  </channel>
+  <channel id="AMC Living">
+    <display-name lang="es">AMC Living</display-name>
+  </channel>
+  <channel id="Andalucía TV">
+    <display-name lang="es">Andalucía TV</display-name>
+  </channel>
+  <channel id="Antena 3 HD">
+    <display-name lang="es">Antena 3</display-name>
+  </channel>
+  <channel id="Aragón TV">
+    <display-name lang="es">Aragón TV</display-name>
+  </channel>
+  <channel id="Atrescine">
+    <display-name lang="es">Atrescine</display-name>
+  </channel>
+  <channel id="Atreseries">
+    <display-name lang="es">Atreseries</display-name>
+  </channel>
+  <channel id="AXN HD">
+    <display-name lang="es">AXN</display-name>
+  </channel>
+  <channel id="AXN Movies HD">
+    <display-name lang="es">AXN Movies</display-name>
+  </channel>
+  <channel id="Baby TV">
+    <display-name lang="es">Baby TV</display-name>
+  </channel>
+  <channel id="BBC Food">
+    <display-name lang="es">BBC Food</display-name>
+  </channel>
+  <channel id="BBC History">
+    <display-name lang="es">BBC History</display-name>
+  </channel>
+  <channel id="BBC Lifestyle">
+    <display-name lang="es">BBC Lifestyle</display-name>
+  </channel>
+  <channel id="BBC Series">
+    <display-name lang="es">BBC Series</display-name>
+  </channel>
+  <channel id="Be Mad">
+    <display-name lang="es">Be Mad</display-name>
+  </channel>
+  <channel id="Betevé">
+    <display-name lang="es">betevé</display-name>
+  </channel>
+  <channel id="Boing">
+    <display-name lang="es">Boing</display-name>
+  </channel>
+  <channel id="BOM Cine">
+    <display-name lang="es">BOM Cine</display-name>
+  </channel>
+  <channel id="Bon Dia TV">
+    <display-name lang="es">Bon Dia TV</display-name>
+  </channel>
+  <channel id="Calle 13 HD">
+    <display-name lang="es">Calle 13</display-name>
+  </channel>
+  <channel id="Canal Cocina">
+    <display-name lang="es">Canal Cocina</display-name>
+  </channel>
+  <channel id="Canal Extremadura">
+    <display-name lang="es">Canal Extremadura</display-name>
+  </channel>
+  <channel id="Canal FlixOlé 1">
+    <display-name lang="es">Canal FlixOlé 1</display-name>
+  </channel>
+  <channel id="Canal FlixOlé 2">
+    <display-name lang="es">Canal FlixOlé 2</display-name>
+  </channel>
+  <channel id="Canal Hollywood HD">
+    <display-name lang="es">Canal Hollywood</display-name>
+  </channel>
+  <channel id="Canal Parlamento.es">
+    <display-name lang="es">Canal Parlamento.es</display-name>
+  </channel>
+  <channel id="Canal Sur HD">
+    <display-name lang="es">Canal Sur</display-name>
+  </channel>
+  <channel id="Canal Terres Ebre">
+    <display-name lang="es">Canal Terres Ebre</display-name>
+  </channel>
+  <channel id="Canal21 Ebre">
+    <display-name lang="es">Canal21 Ebre</display-name>
+  </channel>
+  <channel id="Cine Español (Rakuten TV)">
+    <display-name lang="es">Cine Español (Rakuten TV)</display-name>
+  </channel>
+  <channel id="Cine Feel Good">
+    <display-name lang="es">Cine Feel Good</display-name>
+  </channel>
+  <channel id="Cine Friki">
+    <display-name lang="es">Cine Friki</display-name>
+  </channel>
+  <channel id="Cines Verdi TV">
+    <display-name lang="es">Cines Verdi TV</display-name>
+  </channel>
+  <channel id="Clan">
+    <display-name lang="es">Clan</display-name>
+  </channel>
+  <channel id="CMM TV">
+    <display-name lang="es">CMM TV</display-name>
+  </channel>
+  <channel id="CNN en Español">
+    <display-name lang="es">CNN en Español</display-name>
+  </channel>
+  <channel id="Comedy Central HD">
+    <display-name lang="es">Comedy Central</display-name>
+  </channel>
+  <channel id="Cosmo HD">
+    <display-name lang="es">Cosmo</display-name>
+  </channel>
+  <channel id="Cuatro HD">
+    <display-name lang="es">Cuatro</display-name>
+  </channel>
+  <channel id="DARK">
+    <display-name lang="es">DARK</display-name>
+  </channel>
+  <channel id="DAZN 1 HD">
+    <display-name lang="es">DAZN</display-name>
+  </channel>
+  <channel id="DAZN 2 HD">
+    <display-name lang="es">DAZN 2</display-name>
+  </channel>
+  <channel id="DAZN F1 HD">
+    <display-name lang="es">DAZN F1</display-name>
+  </channel>
+  <channel id="DAZN LaLiga HD">
+    <display-name lang="es">DAZN LaLiga</display-name>
+  </channel>
+  <channel id="Deutsche W">
+    <display-name lang="es">DW Español</display-name>
+  </channel>
+  <channel id="Discovery">
+    <display-name lang="es">Discovery</display-name>
+  </channel>
+  <channel id="Disney Channel">
+    <display-name lang="es">Disney Channel</display-name>
+  </channel>
+  <channel id="Distrito TV">
+    <display-name lang="es">Distrito TV</display-name>
+  </channel>
+  <channel id="Divinity">
+    <display-name lang="es">Divinity</display-name>
+  </channel>
+  <channel id="DKISS">
+    <display-name lang="es">DKISS</display-name>
+  </channel>
+  <channel id="DMAX">
+    <display-name lang="es">DMAX</display-name>
+  </channel>
+  <channel id="Dreamworks HD">
+    <display-name lang="es">Dreamworks</display-name>
+  </channel>
+  <channel id="El 33 Catalunya">
+    <display-name lang="es">33</display-name>
+  </channel>
+  <channel id="El Confidencial.es">
+    <display-name lang="es">El Confidencial.es</display-name>
+  </channel>
+  <channel id="El Toro TV">
+    <display-name lang="es">El Toro TV</display-name>
+  </channel>
+  <channel id="Energy">
+    <display-name lang="es">Energy</display-name>
+  </channel>
+  <channel id="ES3200001F1">
+    <display-name lang="es">ES3200001F1</display-name>
+  </channel>
+  <channel id="ESBC3900004ED">
+    <display-name lang="es">ESBC3900004ED</display-name>
+  </channel>
+  <channel id="Esport3 Catalunya">
+    <display-name lang="es">Esport 3</display-name>
+  </channel>
+  <channel id="etb1">
+    <display-name lang="es">etb1</display-name>
+  </channel>
+  <channel id="etb2">
+    <display-name lang="es">etb2</display-name>
+  </channel>
+  <channel id="EuroNews">
+    <display-name lang="es">Euronews</display-name>
+  </channel>
+  <channel id="Eurosport 1 HD">
+    <display-name lang="es">Eurosport 1</display-name>
+  </channel>
+  <channel id="Eurosport 2">
+    <display-name lang="es">Eurosport 2</display-name>
+  </channel>
+  <channel id="EWTN">
+    <display-name lang="es">EWTN</display-name>
+  </channel>
+  <channel id="Factoría de Ficción">
+    <display-name lang="es">Factoría de Ficción</display-name>
+  </channel>
+  <channel id="HBO Max Avances">
+    <display-name lang="es">HBO Max Avances</display-name>
+  </channel>
+  <channel id="Historia">
+    <display-name lang="es">Historia</display-name>
+  </channel>
+  <channel id="Historia y Vida">
+    <display-name lang="es">Historia y Vida</display-name>
+  </channel>
+  <channel id="IB3 TV Illes Balears">
+    <display-name lang="es">IB3 TV Illes Balears</display-name>
+  </channel>
+  <channel id="La 1 HD">
+    <display-name lang="es">La 1</display-name>
+  </channel>
+  <channel id="La 2">
+    <display-name lang="es">La 2</display-name>
+  </channel>
+  <channel id="La 7 CyL">
+    <display-name lang="es">La 7 CyL</display-name>
+  </channel>
+  <channel id="La 7 Murcia">
+    <display-name lang="es">7 Región de Murcia</display-name>
+  </channel>
+  <channel id="La Ocho Mediterráneo">
+    <display-name lang="es">La 8 Mediterráneo</display-name>
+  </channel>
+  <channel id="La Otra">
+    <display-name lang="es">La Otra</display-name>
+  </channel>
+  <channel id="La Sexta HD">
+    <display-name lang="es">La Sexta</display-name>
+  </channel>
+  <channel id="LaLiga TV Hypermotion HD">
+    <display-name lang="es">LaLiga TV Hypermotion</display-name>
+  </channel>
+  <channel id="Levante TV">
+    <display-name lang="es">Levante TV</display-name>
+  </channel>
+  <channel id="Lleida TV">
+    <display-name lang="es">Lleida TV</display-name>
+  </channel>
+  <channel id="Love Wine">
+    <display-name lang="es">Love Wine</display-name>
+  </channel>
+  <channel id="M+ Acción HD">
+    <display-name lang="es">M+ Acción</display-name>
+  </channel>
+  <channel id="M+ Cero">
+    <display-name lang="es">M+ Cero</display-name>
+  </channel>
+  <channel id="M+ Cine Español">
+    <display-name lang="es">M+ Cine Español</display-name>
+  </channel>
+  <channel id="M+ Clásicos HD">
+    <display-name lang="es">M+ Clásicos</display-name>
+  </channel>
+  <channel id="M+ Comedia HD">
+    <display-name lang="es">M+ Comedia</display-name>
+  </channel>
+  <channel id="M+ Deportes HD">
+    <display-name lang="es">M+ Deportes</display-name>
+  </channel>
+  <channel id="M+ Documentales HD">
+    <display-name lang="es">M+ Documentales</display-name>
+  </channel>
+  <channel id="M+ Drama HD">
+    <display-name lang="es">M+ Drama</display-name>
+  </channel>
+  <channel id="M+ Estrenos HD">
+    <display-name lang="es">M+ Estrenos</display-name>
+  </channel>
+  <channel id="M+ Hits HD">
+    <display-name lang="es">M+ Hits</display-name>
+  </channel>
+  <channel id="M+ Indie HD">
+    <display-name lang="es">M+ Indie</display-name>
+  </channel>
+  <channel id="M+ LaLiga HD">
+    <display-name lang="es">M+ LaLiga</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones HD">
+    <display-name lang="es">M+ Liga de Campeones</display-name>
+  </channel>
+  <channel id="M+ Originales HD">
+    <display-name lang="es">M+ Originales</display-name>
+  </channel>
+  <channel id="M+ PopUp">
+    <display-name lang="es">M+ PopUp</display-name>
+  </channel>
+  <channel id="M+ PopUp 2">
+    <display-name lang="es">M+ PopUp 2</display-name>
+  </channel>
+  <channel id="M+ Vamos HD">
+    <display-name lang="es">M+ Vamos</display-name>
+  </channel>
+  <channel id="Mega">
+    <display-name lang="es">Mega</display-name>
+  </channel>
+  <channel id="Mezzo">
+    <display-name lang="es">Mezzo</display-name>
+  </channel>
+  <channel id="Mezzo Live HD">
+    <display-name lang="es">Mezzo Live</display-name>
+  </channel>
+  <channel id="Movistar Plus+ HD">
+    <display-name lang="es">Movistar Plus+ HD</display-name>
+  </channel>
+  <channel id="MTV España">
+    <display-name lang="es">MTV España</display-name>
+  </channel>
+  <channel id="Nat Geo Wild HD">
+    <display-name lang="es">Nat Geo Wild</display-name>
+  </channel>
+  <channel id="National Geographic HD">
+    <display-name lang="es">National Geographic</display-name>
+  </channel>
+  <channel id="Navarra TV">
+    <display-name lang="es">Navarra TV</display-name>
+  </channel>
+  <channel id="Negocios TV">
+    <display-name lang="es">Negocios TV</display-name>
+  </channel>
+  <channel id="Neox">
+    <display-name lang="es">Neox</display-name>
+  </channel>
+  <channel id="Nick JR">
+    <display-name lang="es">Nick JR</display-name>
+  </channel>
+  <channel id="Nickelodeon HD">
+    <display-name lang="es">Nickelodeon</display-name>
+  </channel>
+  <channel id="Nova">
+    <display-name lang="es">Nova</display-name>
+  </channel>
+  <channel id="Odisea">
+    <display-name lang="es">Odisea</display-name>
+  </channel>
+  <channel id="Punt 3 Vall Uixó">
+    <display-name lang="es">Punt 3 Vall Uixó</display-name>
+  </channel>
+  <channel id="Qello concerts">
+    <display-name lang="es">Qello concerts</display-name>
+  </channel>
+  <channel id="Qwest TV">
+    <display-name lang="es">Qwest TV</display-name>
+  </channel>
+  <channel id="Real Madrid TV">
+    <display-name lang="es">Real Madrid TV</display-name>
+  </channel>
+  <channel id="Runtime Acción">
+    <display-name lang="es">Runtime Acción</display-name>
+  </channel>
+  <channel id="Runtime Cine y Series">
+    <display-name lang="es">Runtime Cine y Series</display-name>
+  </channel>
+  <channel id="Runtime Clásicos">
+    <display-name lang="es">RunTime Clásicos</display-name>
+  </channel>
+  <channel id="Runtime Comedia">
+    <display-name lang="es">Runtime Comedia</display-name>
+  </channel>
+  <channel id="Runtime Crimen">
+    <display-name lang="es">Runtime Crimen</display-name>
+  </channel>
+  <channel id="RunTime Familia">
+    <display-name lang="es">RunTime Familia</display-name>
+  </channel>
+  <channel id="Runtime Romance">
+    <display-name lang="es">Runtime Romance</display-name>
+  </channel>
+  <channel id="Runtime Series">
+    <display-name lang="es">Runtime Series</display-name>
+  </channel>
+  <channel id="Runtime Thriller-Terror">
+    <display-name lang="es">Runtime Thriller-Terror</display-name>
+  </channel>
+  <channel id="SELEKT">
+    <display-name lang="es">SELEKT</display-name>
+  </channel>
+  <channel id="SkyShowtime">
+    <display-name lang="es">SkyShowtime</display-name>
+  </channel>
+  <channel id="Sol Música">
+    <display-name lang="es">Sol Música</display-name>
+  </channel>
+  <channel id="Solidaria TV España">
+    <display-name lang="es">Solidaria TV España</display-name>
+  </channel>
+  <channel id="Somos">
+    <display-name lang="es">Somos</display-name>
+  </channel>
+  <channel id="Sony One Hits Acción">
+    <display-name lang="es">Sony One Hits Acción</display-name>
+  </channel>
+  <channel id="Squirrel 2">
+    <display-name lang="es">Squirrel 2</display-name>
+  </channel>
+  <channel id="Squirrel TV">
+    <display-name lang="es">Squirrel TV</display-name>
+  </channel>
+  <channel id="STAR Channel HD">
+    <display-name lang="es">STAR Channel</display-name>
+  </channel>
+  <channel id="Star TVE">
+    <display-name lang="es">Star TVE</display-name>
+  </channel>
+  <channel id="Sundance TV">
+    <display-name lang="es">Sundance TV</display-name>
+  </channel>
+  <channel id="SX3">
+    <display-name lang="es">SX3</display-name>
+  </channel>
+  <channel id="SyFy HD">
+    <display-name lang="es">SyFy HD</display-name>
+  </channel>
+  <channel id="TAC12">
+    <display-name lang="es">TAC 12</display-name>
+  </channel>
+  <channel id="TCM HD">
+    <display-name lang="es">TCM</display-name>
+  </channel>
+  <channel id="Telecinco HD">
+    <display-name lang="es">Telecinco</display-name>
+  </channel>
+  <channel id="Teledeporte">
+    <display-name lang="es">Teledeporte</display-name>
+  </channel>
+  <channel id="Telemadrid">
+    <display-name lang="es">Telemadrid</display-name>
+  </channel>
+  <channel id="Ten">
+    <display-name lang="es">Ten</display-name>
+  </channel>
+  <channel id="TPA Asturias">
+    <display-name lang="es">TPA Asturias</display-name>
+  </channel>
+  <channel id="TRACE Latina">
+    <display-name lang="es">TRACE Latina</display-name>
+  </channel>
+  <channel id="TRACE Urban">
+    <display-name lang="es">TRACE Urban</display-name>
+  </channel>
+  <channel id="TRECE">
+    <display-name lang="es">Trece</display-name>
+  </channel>
+  <channel id="TV Canaria">
+    <display-name lang="es">TV Canaria</display-name>
+  </channel>
+  <channel id="TV Girona">
+    <display-name lang="es">TV Girona</display-name>
+  </channel>
+  <channel id="TV3">
+    <display-name lang="es">TV3</display-name>
+  </channel>
+  <channel id="TVG">
+    <display-name lang="es">TVG</display-name>
+  </channel>
+  <channel id="TVG2">
+    <display-name lang="es">TVG2</display-name>
+  </channel>
+  <channel id="Veo7">
+    <display-name lang="es">Veo7</display-name>
+  </channel>
+  <channel id="VinTV">
+    <display-name lang="es">VinTV</display-name>
+  </channel>
+  <channel id="Vivir con gatos">
+    <display-name lang="es">Vivir con gatos</display-name>
+  </channel>
+  <channel id="Vivir con perros">
+    <display-name lang="es">Vivir con perros</display-name>
+  </channel>
+  <channel id="Warner TV HD">
+    <display-name lang="es">Warner TV</display-name>
+  </channel>
+  <channel id="XTRM">
+    <display-name lang="es">XTRM</display-name>
+  </channel>
+  <channel id="À Punt">
+    <display-name lang="es">À Punt</display-name>
+  </channel>
+</tv>
