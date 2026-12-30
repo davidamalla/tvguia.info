@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip, os, re, threading, time, unicodedata
+import gzip, re, threading, time, unicodedata
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -8,10 +8,9 @@ from bs4 import BeautifulSoup
 import requests
 
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
-TMDB_BASE = "https://themoviedb.org"
-TMDB_KEY = os.getenv("TMDB_API_KEY", "").strip()
+SPARQL_URL = "https://wikidata.org"
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
-LOC, CACHE, CACHE_TMDB, LCK = threading.local(), {}, {}, threading.Lock()
+LOC, CACHE, CACHE_WD, LCK = threading.local(), {}, {}, threading.Lock()
 FIJOS = [
     ("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"),
     ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
@@ -49,39 +48,49 @@ norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("N
 def _limpiar(m):
     return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", (m.group(1) or m.group(2) or "").replace('"', ""))).strip(" ,") if m else ""
 
-def extra_tmdb(tit, year=""):
-    if not TMDB_KEY:
-        return {}
+def extra_wikidata(tit, year=""):
     k = (norm(tit), year)
     with LCK:
-        if k in CACHE_TMDB:
-            return CACHE_TMDB[k]
+        if k in CACHE_WD:
+            return CACHE_WD[k]
     out = {}
     try:
-        for tipo in ("movie", "tv"):
-            params = {"api_key": TMDB_KEY, "query": tit, "language": "es-ES"}
-            if year:
-                params["year" if tipo == "movie" else "first_air_date_year"] = year
-            r = ses().get(f"{TMDB_BASE}/search/{tipo}", params=params, timeout=8)
-            res = r.json().get("results", []) if r.ok else []
-            if not res:
-                continue
-            mid = res[0]["id"]
-            det = ses().get(f"{TMDB_BASE}/{tipo}/{mid}", params={"api_key": TMDB_KEY, "language": "es-ES", "append_to_response": "credits"}, timeout=8).json()
-            crew = det.get("credits", {}).get("crew", [])
-            uniq = lambda xs: ", ".join(dict.fromkeys(x for x in xs if x))
-            out = {
-                "pre": uniq(x.get("name") for x in crew if x.get("job") == "Host"),
-                "gui": uniq(x.get("name") for x in crew if x.get("job") in ("Screenplay", "Writer", "Story")),
-                "mus": uniq(x.get("name") for x in crew if x.get("job") in ("Original Music Composer", "Music")),
-                "pro": uniq(x.get("name") for x in crew if x.get("job") == "Producer"),
-                "pda": uniq(x.get("name") for x in det.get("production_companies", [])),
-            }
-            break
+        esc = tit.replace("\\", "\\\\").replace('"', '\\"')
+        filtro_yr = f"FILTER(YEAR(?fecha) = {year})" if year.isdigit() else ""
+        q = f"""
+        SELECT ?prop (GROUP_CONCAT(DISTINCT ?lbl; separator=", ") AS ?vals) WHERE {{
+          VALUES ?lang {{ "es" "en" }}
+          ?item rdfs:label "{esc}"@es .
+          OPTIONAL {{ ?item wdt:P577 ?fecha . }}
+          {filtro_yr}
+          VALUES (?prop ?p) {{
+            ("pre" wdt:P371)
+            ("gui" wdt:P58)
+            ("mus" wdt:P86)
+            ("pro" wdt:P162)
+            ("pda" wdt:P272)
+          }}
+          ?item ?p ?ent .
+          ?ent rdfs:label ?lbl .
+          FILTER(LANG(?lbl) = ?lang)
+        }} GROUP BY ?prop
+        """
+        r = ses().get(
+            SPARQL_URL,
+            params={"query": q, "format": "json"},
+            headers={"User-Agent": "tvguia-xmltv/1.0 (github-actions)", "Accept": "application/sparql-results+json"},
+            timeout=10,
+        )
+        if r.ok:
+            for b in r.json().get("results", {}).get("bindings", []):
+                cv = b["prop"]["value"]
+                vals = [x.strip() for x in b["vals"]["value"].split(",") if x.strip()]
+                if vals and not out.get(cv):
+                    out[cv] = ", ".join(dict.fromkeys(vals))[:180]
     except Exception:
         pass
     with LCK:
-        CACHE_TMDB[k] = out
+        CACHE_WD[k] = out
     return out
 
 def buscar_meta(tit):
@@ -104,7 +113,7 @@ def buscar_meta(tit):
             d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs}
             for _, cv, pat, mx in CAMPOS:
                 d[cv] = _limpiar(re.search(rf'"(?:{pat})"\s*:\s*(?:"([^"]{{2,{mx}}})"|\[([^\]]{{2,{mx}}})\])', t, re.I))
-            for cv, val in extra_tmdb(tit, d["y"]).items():
+            for cv, val in extra_wikidata(tit, d["y"]).items():
                 if val and not d.get(cv):
                     d[cv] = val
     except Exception:
