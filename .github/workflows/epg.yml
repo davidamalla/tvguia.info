@@ -37,6 +37,8 @@ jobs:
       - name: Guardar copia previa para ultimas 24h
         run: "[ -f epg.xml.gz ] && cp epg.xml.gz epg_prev.xml.gz || true"
       - name: Generar epg.xml y epg.xml.gz
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python generar_epg.py
       - name: Limpiar canales.txt temporal
         run: rm -f canales.txt
@@ -72,7 +74,8 @@ jobs:
                   anadidos += 1
           ET.indent(new_root, space="  ")
           data = ET.tostring(new_root, encoding="utf-8", xml_declaration=True)
-          open("epg.xml", "wb").write(data)
+          with open("epg.xml", "wb") as f:
+              f.write(data)
           with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
               gz.write(data)
           os.remove("epg_prev.xml.gz")
