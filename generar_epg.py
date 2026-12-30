@@ -28,13 +28,19 @@ def ses():
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
 def extraer_meta_pagina(html):
-    limpio = html.replace("\\u0022", '"').replace('\\"', '"').replace("\\/", "/")
-    if "Canal Hollywood" in limpio and not getattr(LOC, "visto_js", False):
-        LOC.visto_js = True
-        print("JS_FILES:", re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', limpio, re.I)[:12])
-        print("FETCH_CALLS:", re.findall(r'fetch\s*\(\s*[`"\']([^`"\']{2,100})', limpio)[:10])
-        print("DATA_ATTRS:", sorted(set(re.findall(r'data-[a-z0-9-]+=["\']([^"\']{2,80})["\']', limpio, re.I)))[:12])
+    if "Superdetective en Hollywood III" in html and not getattr(LOC, "rsc", False):
+        LOC.rsc = True
+        bloques = re.findall(r"self\.__next_f\.push\(\[1,\"(.*?)\"\]\)", html, re.S)
+        unido = "".join(bloques).replace('\\"', '"').replace("\\\\", "\\")
+        i = unido.find("Superdetective en Hollywood III")
+        print("RSC_POS:", i, "| TOTAL_RSC:", len(unido))
+        if i != -1:
+            print("RSC_MUESTRA:", unido[max(0, i - 100): i + 700])
+        else:
+            j = html.find("Superdetective en Hollywood III")
+            print("HTML_MUESTRA:", html[max(0, j - 100): j + 700])
     return {}
+
 
 def canales():
     try:
