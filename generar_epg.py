@@ -28,6 +28,7 @@ CATS = {
     "Deportes", "Música", "Documental", "Infantil",
 }
 RE_DIA_H2 = re.compile(r"(\d{1,2})\s+de\s+([a-záéíóú]+)", re.I)
+RE_DIA_CORTO = re.compile(r"\b(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b", re.I)
 RE_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 RE_TEMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 
@@ -57,8 +58,12 @@ def fmt_xmltv(dt):
 def fecha_desde_h2(texto, hoy):
     m = RE_DIA_H2.search(texto)
     if not m:
-        return None
-    dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
+        mc = RE_DIA_CORTO.search(texto)
+        if not mc:
+            return None
+        dia, mes = int(mc.group(1)), MESES.get(norm_txt(mc.group(2)))
+    else:
+        dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
     if not mes:
         return None
     anio = hoy.year + (1 if mes < hoy.month - 6 else (-1 if mes > hoy.month + 6 else 0))
@@ -91,13 +96,12 @@ def obtener_parrilla(canal):
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "lxml")
     hoy = datetime.now(TZ).date()
-    progs, vistos, fecha_actual = [], set(), None
+    progs, vistos = [], set()
+    fecha_actual = datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
 
-    for el in soup.find_all(["h2", "li"]):
-        if el.name == "h2":
+    for el in soup.find_all(["h2", "h3", "li", "article"]):
+        if el.name in ("h2", "h3"):
             fecha_actual = fecha_desde_h2(el.get_text(" ", strip=True), hoy) or fecha_actual
-            continue
-        if not fecha_actual:
             continue
         txt = el.get_text(" ", strip=True)
         mh = RE_HORA.search(txt)
@@ -172,7 +176,10 @@ def main():
                 print(f"Error en canal: {exc}")
     resultados.sort(key=lambda x: x[0]["channel_id"].lower())
     construir_xmltv(resultados)
+    vacios = [c["name"] for c, p in resultados if not p]
+    print(f"Canales sin emisiones ({len(vacios)}): {', '.join(vacios)}")
     print(f"Generado epg.xml y epg.xml.gz con {sum(len(p) for _, p in resultados)} emisiones")
 
 if __name__ == "__main__":
     main()
+
