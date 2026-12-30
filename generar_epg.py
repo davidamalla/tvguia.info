@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 import gzip, re, threading, time, unicodedata
-from urllib.parse import quote, urljoin
+from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
@@ -14,6 +14,8 @@ FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacio
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = ("Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil")
 SUB = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
+CIRC = {"+7": "⑦", "+12": "⑫", "+13": "⑬", "+16": "⑯", "+18": "⑱", "TP": "ⓉⓅ"}
+CAMPOS = [("País", "pai", r"country|countries|pais|paises|nacionalidad", 80), ("Dirección", "dir", r"director|directors|direccion", 150), ("Reparto", "rep", r"cast|reparto|actors|actores|starring", 260), ("Guion", "gui", r"writer|writers|screenplay|screenwriter|guion|guionista|guionistas", 180), ("Música", "mus", r"music|composer|composers|soundtrack|musica", 180), ("Producción", "pro", r"producer|producers|produccion|productor|productores", 180), ("Productora", "pda", r"productionCompany|production_company|productionCompanies|studio|studios|productora|productoras", 180)]
 R_DIA, R_HR = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 R_TMP, R_G = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 
@@ -25,11 +27,8 @@ def ses():
 
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
-def _limpiar_lista(m):
-    if not m:
-        return ""
-    val = (m.group(1) or m.group(2) or "").replace('"', "")
-    return re.sub(r"\s+", " ", val).strip(" ,")
+def _limpiar(m):
+    return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", (m.group(1) or m.group(2) or "").replace('"', ""))).strip(" ,") if m else ""
 
 def buscar_meta(tit):
     k = norm(tit)
@@ -44,19 +43,18 @@ def buscar_meta(tit):
             my = re.search(r'"(?:year|anio|año|releaseYear|release_year)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
             ma = re.search(r'"(?:age|ageRating|age_rating|calificacion|edad|certification|mpaa)"\s*:\s*"?(\+?\s*(?:0|7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
             ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb|imdbRating|vote_average|voteAverage|stars|rate)"\s*:\s*"?(\d(?:\.\d{1,2})?|10(?:\.0)?)"?', t, re.I)
-            md = re.search(r'"(?:director|directors|direccion)"\s*:\s*(?:"([^"]{2,150})"|\[([^\]]{2,150})\])', t, re.I)
-            mr = re.search(r'"(?:cast|reparto|actors|actores|starring)"\s*:\s*(?:"([^"]{2,260})"|\[([^\]]{2,260})\])', t, re.I)
             ag = re.sub(r"\s+", "", ma.group(1)).upper() if ma else ""
             ag = "TP" if ag in ("0", "+0") else (f"+{ag}" if ag.isdigit() else ag)
             sc = f"{round(float(ms.group(1)), 1)}/10" if ms and float(ms.group(1)) > 0 else ""
             gs = list(dict.fromkeys(g.capitalize() for g in R_G.findall(t)))[:3]
-            d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs, "dir": _limpiar_lista(md), "rep": _limpiar_lista(mr)}
+            d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs}
+            for _, cv, pat, mx in CAMPOS:
+                d[cv] = _limpiar(re.search(rf'"(?:{pat})"\s*:\s*(?:"([^"]{{2,{mx}}})"|\[([^\]]{{2,{mx}}})\])', t, re.I))
     except Exception:
         pass
     with LCK:
         CACHE[k] = d
     return d
-
 
 def canales():
     try:
@@ -108,13 +106,14 @@ def parrilla(c):
         eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + [g for g in eg if g != "Cine"]) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        pie = [f"{etq}: {ex[cv]}" for etq, cv in (("Dirección", "dir"), ("Reparto", "rep")) if ex.get(cv)]
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
+        ag_vis = CIRC.get(ag, f"({ag})") if ag else ""
+        cab = " | ".join(x for x in (gt, yr, ag_vis, f"★ {sc}" if sc else "") if x)
+        pie = [f".{etq}: {ex[cv]}" for etq, cv, _, _ in CAMPOS if ex.get(cv)]
+        ln = ([cab] if cab else []) + ([sin] if sin else []) + pie
         if (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
     return c, sorted(progs, key=lambda x: x[0])
-
 
 def main():
     cs = canales()
@@ -150,8 +149,6 @@ def main():
     open("epg.xml", "wb").write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
-    print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
-
-if __name__ == "__main__":
-    main()
-
+print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
+if name == "main":
+main()
