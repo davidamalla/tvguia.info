@@ -34,7 +34,7 @@ def extraer_meta_pagina(html):
         unido = "".join(bloques).replace('\\"', '"').replace("\\\\", "\\")
         i = unido.find("Superdetective en Hollywood III")
         if i != -1:
-            print("RSC_RESTO:", unido[i + 650: i + 2450])
+            print("RSC_ANTES:", unido[max(0, i - 900): i - 90])
     return {}
 
 def canales():
