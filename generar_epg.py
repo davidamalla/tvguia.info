@@ -149,6 +149,7 @@ def main():
     open("epg.xml", "wb").write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
-print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
-if name == "main":
-main()
+    print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
+
+if __name__ == "__main__":
+    main()
