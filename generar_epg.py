@@ -22,15 +22,12 @@ FIJOS = [
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = {"Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil"}
 SUBGEN = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
-R_DIA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I)
-R_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
-R_DUR = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I)
-R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
-R_YR = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
-R_AGE = re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
-R_SC = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b")
-R_SC2 = re.compile(r"\b([1-9]\.\d|10\.0)\b")
+R_DIA, R_HORA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
+R_DUR, R_TMP = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I), re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
+R_YR, R_AGE = re.compile(r"\b(19\d{2}|20[0-3]\d)\b"), re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
+R_SC, R_SC2 = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b"), re.compile(r"\b([1-9]\.\d|10\.0)\b")
 R_GEN = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUBGEN) + r")\b", re.I)
+R_DIR, R_REP, R_PAI = re.compile(r"Dirección\s+([^\n|]+)"), re.compile(r"Reparto\s+([^\n|]+)"), re.compile(r"País\s+([^\n|]+)")
 
 def ses():
     if not hasattr(LOC, "s"):
@@ -67,10 +64,11 @@ def ficha(url):
     try:
         r = ses().get(url, timeout=12)
         if r.ok:
-            t = re.sub(r"\s+", " ", BeautifulSoup(r.text, "lxml").get_text(" ", strip=True))
+            t_ln = "\n".join(x.strip() for x in BeautifulSoup(r.text, "lxml").stripped_strings if x.strip())
+            t = re.sub(r"\s+", " ", t_ln)
             ma, me, mn = R_YR.search(t), R_AGE.search(t), R_SC.search(t) or R_SC2.search(t)
-            gs = list(dict.fromkeys(mg.capitalize() for mg in R_GEN.findall(t[:1200])))[:3]
-            d = {"y": ma.group(1) if ma else "", "a": re.sub(r"\s+", "", me.group(1)).upper() if me else "", "s": f"{mn.group(1)}/10" if mn else "", "g": gs}
+            md, mr, mp = R_DIR.search(t_ln), R_REP.search(t_ln), R_PAI.search(t_ln)
+            d = {"y": ma.group(1) if ma else "", "a": re.sub(r"\s+", "", me.group(1)).upper() if me else "", "s": f"{mn.group(1)}/10" if mn else "", "g": list(dict.fromkeys(mg.capitalize() for mg in R_GEN.findall(t[:1200])))[:3], "dir": md.group(1).strip()[:120] if md else "", "rep": mr.group(1).strip()[:200] if mr else "", "pai": mp.group(1).strip()[:60] if mp else ""}
     except Exception:
         pass
     with LCK:
@@ -84,8 +82,7 @@ def canales():
     for a in soup.select("a[href]"):
         tx = a.get_text(" ", strip=True)
         if tx.startswith("Programación de "):
-            nm = tx[16:].strip()
-            cl = norm(nm)
+            nm, cl = tx[16:].strip(), norm(tx[16:].strip())
             if not al or cl in al:
                 u, im = urljoin(BASE, a["href"].strip()), a.find("img") or (a.parent.find("img") if a.parent else None)
                 out[u] = {"channel_id": al[cl] if al else nm, "name": nm, "url": u, "logo": urljoin(BASE, im["src"]) if im and im.get("src") else ""}
@@ -110,8 +107,7 @@ def parrilla(c):
         h1, m1, h2, m2 = map(int, mh.groups())
         ini, fin = fch.replace(hour=h1, minute=m1), fch.replace(hour=h2, minute=m2)
         fin = fin + timedelta(days=1) if fin <= ini else fin
-        dur = (fin - ini).total_seconds() / 60
-        im = el.find("img")
+        dur, im = (fin - ini).total_seconds() / 60, el.find("img")
         ic = urljoin(BASE, im["src"]) if im and im.get("src") else ""
         ic = "" if "/logos/ch/" in ic else ic
         alt = re.sub(r"^Cartel de\s+", "", (im.get("alt") or "").strip(), flags=re.I) if im else ""
@@ -148,14 +144,14 @@ def parrilla(c):
         yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
         af = el.find("a", href=True)
         hf = af["href"].strip() if af else ""
-        if hf and not hf.startswith("#") and "/programacion-" not in hf and (not (yr and ag and sc) or gs == ["Ficción"]):
-            ex = ficha(urljoin(BASE, hf))
-            yr, ag, sc = yr or ex.get("y", ""), ag or ex.get("a", ""), sc or ex.get("s", "")
-            gs = ([g for g in gs if g != "Ficción"] + [g for g in ex["g"] if g not in gs]) if ex.get("g") else gs
+        ex = ficha(urljoin(BASE, hf)) if (hf and not hf.startswith("#") and "/programacion-" not in hf) else {}
+        yr, ag, sc = yr or ex.get("y", ""), ag or ex.get("a", ""), sc or ex.get("s", "")
+        gs = ([g for g in gs if g != "Ficción"] + [g for g in ex["g"] if g not in gs]) if ex.get("g") else gs
         eg = list(dict.fromkeys(m.capitalize() for m in R_GEN.findall(sin)))[:2]
         gs = (["Cine"] + eg) if (gs == ["Ficción"] and not sub and dur >= 75) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
+        pie = [f"{k}: {ex[v]}" for k, v in (("Dirección", "dir"), ("Reparto", "rep"), ("País", "pai")) if ex.get(v)]
+        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
         if tit and (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
@@ -173,9 +169,8 @@ def xmltv(res):
             if c["logo"]:
                 ET.SubElement(ch, "icon", {"src": c["logo"]})
     for c, ps in res:
-        cid = c["channel_id"]
         for ini, fin, tit, sub, desc, ic, gs, yr, ag, sc in ps:
-            el = ET.SubElement(tv, "programme", {"start": ini.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": fin.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": cid})
+            el = ET.SubElement(tv, "programme", {"start": ini.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": fin.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": c["channel_id"]})
             ET.SubElement(el, "title", {"lang": "es"}).text = tit
             if sub:
                 ET.SubElement(el, "sub-title", {"lang": "es"}).text = sub
