@@ -31,6 +31,24 @@ def ses():
 
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
+def extraer_meta_pagina(html):
+    limpio, meta = html.replace('\\"', '"').replace("\\/", "/"), {}
+    for m in re.finditer(r'"(?:title|titulo|name)"\s*:\s*"([^"]{2,90})"', limpio):
+        k = norm(m.group(1))
+        if k in meta:
+            continue
+        t = limpio[m.start(): m.start() + 1400]
+        my = re.search(r'"(?:year|anio|releaseYear|fecha)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
+        ma = re.search(r'"(?:age|ageRating|calificacion|edad|ratingAge)"\s*:\s*"?(\+\s*(?:7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
+        ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb)"\s*:\s*"?(\d(?:\.\d)?|10(?:\.0)?)\b', t, re.I)
+        md = re.search(r'"(?:director|direccion)"\s*:\s*"([^"]{2,120})"', t, re.I)
+        mr = re.search(r'"(?:cast|reparto|actors)"\s*:\s*(?:"([^"]{2,220})"|\[([^\]]{2,220})\])', t, re.I)
+        mp = re.search(r'"(?:country|pais)"\s*:\s*"([^"]{2,60})"', t, re.I)
+        rep = (mr.group(1) or mr.group(2).replace('"', "")).strip() if mr else ""
+        if any((my, ma, ms, md, rep, mp)):
+            meta[k] = {"y": my.group(1) if my else "", "a": re.sub(r"\s+", "", ma.group(1)).upper() if ma else "", "s": f"{ms.group(1)}/10" if ms else "", "dir": md.group(1).strip() if md else "", "rep": rep, "pai": mp.group(1).strip() if mp else ""}
+    return meta
+
 def canales():
     try:
         al = {norm(p[0]): p[-1].strip() for p in (x.strip().split("=", 1) for x in open("canales.txt", encoding="utf-8") if x.strip() and not x.startswith("#"))}
@@ -48,7 +66,8 @@ def canales():
     return list(pid.values())
 
 def parrilla(c):
-    soup, hoy = BeautifulSoup(ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text, "lxml"), datetime.now(TZ).date()
+    html = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text
+    meta_pag, soup, hoy = extraer_meta_pagina(html), BeautifulSoup(html, "lxml"), datetime.now(TZ).date()
     progs, vis, fch = [], set(), datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
     for el in soup.find_all(["h2", "h3", "li", "article"]):
         if el.name in ("h2", "h3"):
@@ -84,11 +103,15 @@ def parrilla(c):
         ma = R_YR.search(f"{sub} {sin}") or re.search(r'"(?:year|anio|releaseYear)"\s*:\s*"?(19\d{2}|20[0-3]\d)', raw, re.I)
         me = R_AG.search(raw) or re.search(r'"(?:age|ageRating|calificacion)"\s*:\s*"([^"]+)"', raw, re.I)
         mn = R_SC.search(raw)
-        yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
+        ex = meta_pag.get(norm(tit), {})
+        yr = (ma.group(1) if ma else "") or ex.get("y", "")
+        ag = (re.sub(r"\s+", "", me.group(1)).upper() if me else "") or ex.get("a", "")
+        sc = (f"{mn.group(1)}/10" if mn else "") or ex.get("s", "")
         eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
+        pie = [f"{k}: {ex[v]}" for k, v in (("Dirección", "dir"), ("Reparto", "rep"), ("País", "pai")) if ex.get(v)]
+        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
         if tit and (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
