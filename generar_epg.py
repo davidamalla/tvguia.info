@@ -9,7 +9,7 @@ import requests
 
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
-LOC, CACHE, LCK = threading.local(), {}, threading.Lock()
+LOC = threading.local()
 FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = {"Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil"}
@@ -18,7 +18,6 @@ R_DIA, R_HR = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.
 R_DUR, R_TMP = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I), re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 R_YR, R_AG = re.compile(r"\b(19\d{2}|20[0-3]\d)\b"), re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
 R_SC, R_G = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b"), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
-R_DIR, R_REP, R_PAI = re.compile(r"Dirección\s+([^\n|]+)"), re.compile(r"Reparto\s+([^\n|]+)"), re.compile(r"País\s+([^\n|]+)")
 
 def ses():
     if not hasattr(LOC, "s"):
@@ -27,25 +26,6 @@ def ses():
     return LOC.s
 
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
-
-def ficha(url):
-    with LCK:
-        if url in CACHE:
-            return CACHE[url]
-    d = {}
-    try:
-        r = ses().get(url, timeout=12)
-        if r.ok:
-            tl = "\n".join(x.strip() for x in BeautifulSoup(r.text, "lxml").stripped_strings if x.strip())
-            tx = re.sub(r"\s+", " ", tl)
-            ma, me, mn = R_YR.search(tx), R_AG.search(tx), R_SC.search(tx) or re.search(r"\b([1-9]\.\d|10\.0)\b", tx)
-            md, mr, mp = R_DIR.search(tl), R_REP.search(tl), R_PAI.search(tl)
-            d = {"y": ma.group(1) if ma else "", "a": re.sub(r"\s+", "", me.group(1)).upper() if me else "", "s": f"{mn.group(1)}/10" if mn else "", "g": list(dict.fromkeys(g.capitalize() for g in R_G.findall(tx[:1200])))[:3], "dir": md.group(1).strip()[:120] if md else "", "rep": mr.group(1).strip()[:200] if mr else "", "pai": mp.group(1).strip()[:60] if mp else ""}
-    except Exception:
-        pass
-    with LCK:
-        CACHE[url] = d
-    return d
 
 def canales():
     try:
@@ -91,8 +71,8 @@ def parrilla(c):
             elif ok and not R_DUR.fullmatch(t):
                 ut.append(t)
         gs = []
-        while ut and (ut[-1] in CATS or ("," in ut[-1] and len(ut[-1]) <= 36 and not ut[-1].endswith("."))):
-            gs = [g for g in (x.strip() for x in ut.pop().split(",") if x.strip()) if g not in gs] + gs
+        while ut and ut[-1] in CATS:
+            gs.insert(0, ut.pop())
         for k in sorted(CATS, key=len, reverse=True):
             if ut and ut[-1].endswith(f" {k}"):
                 ut[-1], gs = ut[-1][:-len(k)].strip(" ·|"), ([k] if k not in gs else []) + gs
@@ -108,17 +88,12 @@ def parrilla(c):
             else:
                 si.append(it)
         sin = " ".join(si).strip()
-        af = el.find("a", href=True)
-        hf = af["href"].strip() if af else ""
-        ex = ficha(urljoin(BASE, hf)) if (hf and not hf.startswith("#") and "/programacion-" not in hf) else {}
         ma, me, mn = R_YR.search(f"{sub} {sin}"), R_AG.search(f"{sub} {sin}"), R_SC.search(f"{sub} {sin}")
-        yr, ag, sc = (ma.group(1) if ma else ex.get("y", "")), (re.sub(r"\s+", "", me.group(1)).upper() if me else ex.get("a", "")), (f"{mn.group(1)}/10" if mn else ex.get("s", ""))
-        gs = ([g for g in gs if g != "Ficción"] + [g for g in ex["g"] if g not in gs]) if ex.get("g") else gs
+        yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
         eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        pie = [f"{k}: {ex[v]}" for k, v in (("Dirección", "dir"), ("Reparto", "rep"), ("País", "pai")) if ex.get(v)]
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
+        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
         if tit and (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
@@ -127,8 +102,7 @@ def parrilla(c):
 def main():
     cs, res = canales(), []
     with ThreadPoolExecutor(max_workers=12) as pool:
-        for f in as_completed([pool.submit(parrilla, c) for c in cs]):
-            res.append(f.result())
+        res = [f.result() for f in as_completed([pool.submit(parrilla, c) for c in cs])]
     tv, esc = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
     for c, _ in sorted(res, key=lambda x: x[0]["channel_id"].lower()):
         if c["channel_id"] not in esc:
@@ -157,12 +131,10 @@ def main():
                 ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = sc
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
-    with open("epg.xml", "wb") as f:
-        f.write(data)
+    open("epg.xml", "wb").write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
-    print(f"Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
+    print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
 
 if __name__ == "__main__":
     main()
-
