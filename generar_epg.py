@@ -10,7 +10,15 @@ import requests
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
 LOC = threading.local()
-FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
+FIJOS = [
+    ("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"),
+    ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
+    ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"),
+    ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"),
+    ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"),
+    ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"),
+    ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/"),
+]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = ("Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil")
 SUB = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
@@ -32,18 +40,24 @@ def ses():
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
 def extraer_meta_pagina(html):
-    limpio, meta = html.replace('\\"', '"').replace("\\/", "/"), {}
-    for m in re.finditer(r'"(?:title|titulo|name)"\s*:\s*"([^"]{2,90})"', limpio):
+    limpio = html.replace("\\u0022", '"').replace('\\"', '"').replace("\\/", "/")
+    idx = limpio.find("John Landis")
+    if idx != -1:
+        print("MUESTRA_META:", limpio[max(0, idx - 250): idx + 250])
+    meta = {}
+    for m in re.finditer(r'"[a-zA-Z0-9_]+"\s*:\s*"([^"]{2,90})"', limpio):
         k = norm(m.group(1))
-        if k in meta:
+        if len(k) < 3 or k in meta:
             continue
-        t = limpio[m.start(): m.start() + 1400]
-        my = re.search(r'"(?:year|anio|releaseYear|fecha)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
-        ma = re.search(r'"(?:age|ageRating|calificacion|edad|ratingAge)"\s*:\s*"?(\+\s*(?:7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
-        ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb)"\s*:\s*"?(\d(?:\.\d)?|10(?:\.0)?)\b', t, re.I)
-        md = re.search(r'"(?:director|direccion)"\s*:\s*"([^"]{2,120})"', t, re.I)
-        mr = re.search(r'"(?:cast|reparto|actors)"\s*:\s*(?:"([^"]{2,220})"|\[([^\]]{2,220})\])', t, re.I)
-        mp = re.search(r'"(?:country|pais)"\s*:\s*"([^"]{2,60})"', t, re.I)
+        t = limpio[m.start(): m.start() + 1800]
+        if not any(w in t for w in ("19", "20", "director", "Director", "Dirección", "cast", "Reparto", "rating", "score", "nota")):
+            continue
+        my = re.search(r':\s*"?(19\d{2}|20[0-3]\d)"?\s*[,}]', t)
+        ma = re.search(r'"(\+\s*(?:7|12|13|16|18)|TP|NR\s*\d+)"', t, re.I)
+        ms = re.search(r':\s*"?([1-9]\.\d|10(?:\.0)?)"?\s*[,}]', t)
+        md = re.search(r'"(?:director|direccion|dir)"\s*:\s*"([^"]{2,120})"', t, re.I)
+        mr = re.search(r'"(?:cast|reparto|actors|actores)"\s*:\s*(?:"([^"]{2,240})"|\[([^\]]{2,240})\])', t, re.I)
+        mp = re.search(r'"(?:country|pais|nacionalidad)"\s*:\s*"([^"]{2,60})"', t, re.I)
         rep = (mr.group(1) or mr.group(2).replace('"', "")).strip() if mr else ""
         if any((my, ma, ms, md, rep, mp)):
             meta[k] = {"y": my.group(1) if my else "", "a": re.sub(r"\s+", "", ma.group(1)).upper() if ma else "", "s": f"{ms.group(1)}/10" if ms else "", "dir": md.group(1).strip() if md else "", "rep": rep, "pai": mp.group(1).strip() if mp else ""}
@@ -149,10 +163,12 @@ def main():
                 ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = sc
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
-    open("epg.xml", "wb").write(data)
+    with open("epg.xml", "wb") as f:
+        f.write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
     print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
 
 if __name__ == "__main__":
     main()
+
