@@ -25,6 +25,12 @@ def ses():
 
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
+def _limpiar_lista(m):
+    if not m:
+        return ""
+    val = (m.group(1) or m.group(2) or "").replace('"', "")
+    return re.sub(r"\s+", " ", val).strip(" ,")
+
 def buscar_meta(tit):
     k = norm(tit)
     with LCK:
@@ -38,16 +44,19 @@ def buscar_meta(tit):
             my = re.search(r'"(?:year|anio|año|releaseYear|release_year)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
             ma = re.search(r'"(?:age|ageRating|age_rating|calificacion|edad|certification|mpaa)"\s*:\s*"?(\+?\s*(?:0|7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
             ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb|imdbRating|vote_average|voteAverage|stars|rate)"\s*:\s*"?(\d(?:\.\d{1,2})?|10(?:\.0)?)"?', t, re.I)
+            md = re.search(r'"(?:director|directors|direccion)"\s*:\s*(?:"([^"]{2,150})"|\[([^\]]{2,150})\])', t, re.I)
+            mr = re.search(r'"(?:cast|reparto|actors|actores|starring)"\s*:\s*(?:"([^"]{2,260})"|\[([^\]]{2,260})\])', t, re.I)
             ag = re.sub(r"\s+", "", ma.group(1)).upper() if ma else ""
             ag = "TP" if ag in ("0", "+0") else (f"+{ag}" if ag.isdigit() else ag)
             sc = f"{round(float(ms.group(1)), 1)}/10" if ms and float(ms.group(1)) > 0 else ""
             gs = list(dict.fromkeys(g.capitalize() for g in R_G.findall(t)))[:3]
-            d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs}
+            d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs, "dir": _limpiar_lista(md), "rep": _limpiar_lista(mr)}
     except Exception:
         pass
     with LCK:
         CACHE[k] = d
     return d
+
 
 def canales():
     try:
