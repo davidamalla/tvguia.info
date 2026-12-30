@@ -29,24 +29,12 @@ norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("N
 
 def extraer_meta_pagina(html):
     limpio = html.replace("\\u0022", '"').replace('\\"', '"').replace("\\/", "/")
-    if "John Landis" not in limpio and "Canal Hollywood" in limpio:
-        print("APIS_DETECTADAS:", sorted(set(re.findall(r'["\'](/(?:api|ajax|ficha|programa|epg)[^"\'\s]{2,80})["\']', limpio, re.I)))[:10])
-    meta = {}
-    for m in re.finditer(r"\{[^{}]{20,2500}\}", limpio):
-        b = m.group(0)
-        mt = re.search(r'"(?:title|titulo|name|nombre|programa)"\s*:\s*"([^"]{2,90})"', b, re.I)
-        if not mt:
-            continue
-        my = re.search(r'"(?:year|anio|año|releaseYear|fecha)"\s*:\s*"?(19\d{2}|20[0-3]\d)', b, re.I)
-        ma = re.search(r'"(?:age|ageRating|calificacion|edad|ratingAge)"\s*:\s*"?(\+\s*(?:7|12|13|16|18)|TP|NR\s*\d+)', b, re.I)
-        ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb)"\s*:\s*"?(\d(?:\.\d)?|10(?:\.0)?)\b', b, re.I)
-        md = re.search(r'"(?:director|direccion|dir)"\s*:\s*"([^"]{2,120})"', b, re.I)
-        mr = re.search(r'"(?:cast|reparto|actors|actores)"\s*:\s*(?:"([^"]{2,240})"|\[([^\]]{2,240})\])', b, re.I)
-        mp = re.search(r'"(?:country|pais|nacionalidad)"\s*:\s*"([^"]{2,60})"', b, re.I)
-        rep = (mr.group(1) or mr.group(2).replace('"', "")).strip() if mr else ""
-        if any((my, ma, ms, md, rep, mp)):
-            meta[norm(mt.group(1))] = {"y": my.group(1) if my else "", "a": re.sub(r"\s+", "", ma.group(1)).upper() if ma else "", "s": f"{ms.group(1)}/10" if ms else "", "dir": md.group(1).strip() if md else "", "rep": rep, "pai": mp.group(1).strip() if mp else ""}
-    return meta
+    if "Canal Hollywood" in limpio and not getattr(LOC, "visto_js", False):
+        LOC.visto_js = True
+        print("JS_FILES:", re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', limpio, re.I)[:12])
+        print("FETCH_CALLS:", re.findall(r'fetch\s*\(\s*[`"\']([^`"\']{2,100})', limpio)[:10])
+        print("DATA_ATTRS:", sorted(set(re.findall(r'data-[a-z0-9-]+=["\']([^"\']{2,80})["\']', limpio, re.I)))[:12])
+    return {}
 
 def canales():
     try:
@@ -66,7 +54,8 @@ def canales():
 
 def parrilla(c):
     html = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text
-    meta_pag, soup, hoy = extraer_meta_pagina(html), BeautifulSoup(html, "lxml"), datetime.now(TZ).date()
+    extraer_meta_pagina(html)
+    soup, hoy = BeautifulSoup(html, "lxml"), datetime.now(TZ).date()
     progs, vis, fch = [], set(), datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
     for el in soup.find_all(["h2", "h3", "li", "article"]):
         if el.name in ("h2", "h3"):
@@ -98,19 +87,12 @@ def parrilla(c):
         ms = R_TMP.search(sin)
         sub = ms.group(1) if ms else ""
         sin = (sin[:ms.start()] + " " + sin[ms.end():]).strip(" :·-") if ms else sin
-        raw = f"{sub} {sin} {el}"
-        ma = R_YR.search(f"{sub} {sin}") or re.search(r'"(?:year|anio|releaseYear)"\s*:\s*"?(19\d{2}|20[0-3]\d)', raw, re.I)
-        me = R_AG.search(raw) or re.search(r'"(?:age|ageRating|calificacion)"\s*:\s*"([^"]+)"', raw, re.I)
-        mn = R_SC.search(raw)
-        ex = meta_pag.get(norm(tit), {})
-        yr = (ma.group(1) if ma else "") or ex.get("y", "")
-        ag = (re.sub(r"\s+", "", me.group(1)).upper() if me else "") or ex.get("a", "")
-        sc = (f"{mn.group(1)}/10" if mn else "") or ex.get("s", "")
+        ma, me, mn = R_YR.search(f"{sub} {sin}"), R_AG.search(f"{sub} {sin} {el}"), R_SC.search(f"{sub} {sin} {el}")
+        yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
         eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        pie = [f"{k}: {ex[v]}" for k, v in (("Dirección", "dir"), ("Reparto", "rep"), ("País", "pai")) if ex.get(v)]
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
+        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
         if tit and (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
@@ -132,10 +114,9 @@ def main():
         for ini, fin, tit, sub, desc, ic, gs, yr, ag, sc in ps:
             el = ET.SubElement(tv, "programme", {"start": ini.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": fin.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": c["channel_id"]})
             ET.SubElement(el, "title", {"lang": "es"}).text = tit
-            if sub:
-                ET.SubElement(el, "sub-title", {"lang": "es"}).text = sub
-            if desc:
-                ET.SubElement(el, "desc", {"lang": "es"}).text = desc
+            for tg, val in (("sub-title", sub), ("desc", desc)):
+                if val:
+                    ET.SubElement(el, tg, {"lang": "es"}).text = val
             for g in gs:
                 ET.SubElement(el, "category", {"lang": "es"}).text = g
             if yr:
@@ -148,8 +129,7 @@ def main():
                 ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = sc
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
-    with open("epg.xml", "wb") as f:
-        f.write(data)
+    open("epg.xml", "wb").write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
     print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
