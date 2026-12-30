@@ -14,14 +14,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Instalar dependencias
         run: pip install requests beautifulsoup4 lxml
-
       - name: Generar canales.txt desde Secret
         env:
           M3U_CONTENT: ${{ secrets.M3U_CONTENT }}
@@ -37,92 +34,53 @@ jobs:
             python m3u_a_canales.py
             rm -f lista.m3u
           fi
-
       - name: Guardar copia previa para ultimas 24h
-        run: |
-          if [ -f epg.xml.gz ]; then
-            cp epg.xml.gz epg_prev.xml.gz
-          fi
-
+        run: "[ -f epg.xml.gz ] && cp epg.xml.gz epg_prev.xml.gz || true"
       - name: Generar epg.xml y epg.xml.gz
         run: python generar_epg.py
-
       - name: Limpiar canales.txt temporal
         run: rm -f canales.txt
-
       - name: Fusionar ultimas 24 horas previas
         run: |
           python - <<'PY'
           from datetime import datetime, timedelta
-          import gzip
-          import os
-          import xml.etree.ElementTree as ET
+          import gzip, os, xml.etree.ElementTree as ET
           from zoneinfo import ZoneInfo
 
           if not os.path.exists("epg_prev.xml.gz"):
               raise SystemExit(0)
-
-          tz = ZoneInfo("Europe/Madrid")
-          limite = datetime.now(tz) - timedelta(hours=24)
-
-          def parse_xmltv(s: str) -> datetime:
-              return datetime.strptime(s.strip(), "%Y%m%d%H%M%S %z")
-
-          with gzip.open("epg_prev.xml.gz", "rb") as f:
-              prev_root = ET.fromstring(f.read())
-          with gzip.open("epg.xml.gz", "rb") as f:
-              new_root = ET.fromstring(f.read())
-
+          limite = datetime.now(ZoneInfo("Europe/Madrid")) - timedelta(hours=24)
+          prev_root = ET.fromstring(gzip.open("epg_prev.xml.gz", "rb").read())
+          new_root = ET.fromstring(gzip.open("epg.xml.gz", "rb").read())
           ch_ids = {c.attrib.get("id") for c in new_root.findall("channel")}
           for ch in prev_root.findall("channel"):
               cid = ch.attrib.get("id")
               if cid and cid not in ch_ids:
                   new_root.insert(0, ch)
                   ch_ids.add(cid)
-
-          vistos = {
-              (
-                  p.attrib.get("channel"),
-                  p.attrib.get("start"),
-                  p.findtext("title", ""),
-              )
-              for p in new_root.findall("programme")
-          }
-
+          vistos = {(p.attrib.get("channel"), p.attrib.get("start")) for p in new_root.findall("programme")}
           anadidos = 0
           for p in prev_root.findall("programme"):
-              stop_s = p.attrib.get("stop", "")
               try:
-                  stop_dt = parse_xmltv(stop_s)
+                  stop_dt = datetime.strptime(p.attrib.get("stop", "").strip(), "%Y%m%d%H%M%S %z")
               except ValueError:
                   continue
-              if stop_dt < limite:
-                  continue
-              clave = (
-                  p.attrib.get("channel"),
-                  p.attrib.get("start"),
-                  p.findtext("title", ""),
-              )
-              if clave not in vistos:
+              clave = (p.attrib.get("channel"), p.attrib.get("start"))
+              if stop_dt >= limite and clave not in vistos:
                   new_root.append(p)
                   vistos.add(clave)
                   anadidos += 1
-
           ET.indent(new_root, space="  ")
           data = ET.tostring(new_root, encoding="utf-8", xml_declaration=True)
-          with open("epg.xml", "wb") as f:
-              f.write(data)
+          open("epg.xml", "wb").write(data)
           with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
               gz.write(data)
           os.remove("epg_prev.xml.gz")
           print(f"Conservadas {anadidos} emisiones de las ultimas 24h")
           PY
-
       - name: Publicar en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
           git add epg.xml epg.xml.gz
-          git diff --cached --quiet || (
-            git commit -m "Actualizar EPG XMLTV" && git push
-          )
+          git diff --cached --quiet || (git commit -m "Actualizar EPG XMLTV" && git push)
