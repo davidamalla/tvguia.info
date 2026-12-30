@@ -108,11 +108,13 @@ def parrilla(c):
         eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + [g for g in eg if g != "Cine"]) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
-        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
+        pie = [f"{etq}: {ex[cv]}" for etq, cv in (("Dirección", "dir"), ("Reparto", "rep")) if ex.get(cv)]
+        ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x] + pie
         if (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
     return c, sorted(progs, key=lambda x: x[0])
+
 
 def main():
     cs = canales()
