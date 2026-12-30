@@ -30,14 +30,13 @@ norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("N
 def extraer_meta_pagina(html):
     if "Superdetective en Hollywood III" in html and not getattr(LOC, "js_ok", False):
         LOC.js_ok = True
-        chunks = [u for u in dict.fromkeys(re.findall(r"/_next/static/chunks/[a-zA-Z0-9_./%\[\]-]+\.js", html)) if not any(x in u for x in ("fd9d1056", "2117-", "main-app", "layout-", "not-found", "8966-"))]
-        print("TOTAL_CHUNKS:", len(chunks), [u.split("/")[-1] for u in chunks])
+        chunks = dict.fromkeys(re.findall(r"/_next/static/chunks/[a-zA-Z0-9_./%\[\]-]+\.js", html))
         for ch in chunks:
             try:
                 js = ses().get(urljoin(BASE, ch), timeout=10).text
-                hits = re.findall(r'["`\'](/api/(?:epg|program|ficha|detail|channel|show)[^"`\'\s]{0,100})["`\']', js, re.I)
-                if hits:
-                    print("EPG_API:", ch.split("/")[-1], sorted(set(hits))[:15])
+                i = js.find("Reparto")
+                if i != -1:
+                    print("MODAL_JS:", ch.split("/")[-1], js[max(0, i - 450): i + 120])
             except Exception:
                 pass
     return {}
