@@ -12,12 +12,16 @@ HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-c
 LOC = threading.local()
 FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
-CATS = {"Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil"}
+CATS = ("Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil")
 SUB = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
-R_DIA, R_HR = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
-R_DUR, R_TMP = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I), re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
-R_YR, R_AG = re.compile(r"\b(19\d{2}|20[0-3]\d)\b"), re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
-R_SC, R_G = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b"), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
+R_DIA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I)
+R_HR = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
+R_DUR = re.compile(r"^[·\s]*(?:\d+\s*h(?:\s*\d+\s*min)?|\d+\s*min)\s*", re.I)
+R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
+R_YR = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
+R_AG = re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
+R_SC = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b")
+R_G = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 
 def ses():
     if not hasattr(LOC, "s"):
@@ -53,42 +57,30 @@ def parrilla(c):
             if ms:
                 fch = datetime(hoy.year + (1 if ms < hoy.month - 6 else (-1 if ms > hoy.month + 6 else 0)), ms, int(m.group(1)), tzinfo=TZ)
             continue
-        tzs = [t for t in (re.sub(r"\s+", " ", s).strip() for s in el.stripped_strings) if t and t not in ("·", "|", "En emisión", "Plato fuerte")]
-        mh = R_HR.search(" ".join(tzs))
+        full = " ".join(t for t in (re.sub(r"\s+", " ", s).strip() for s in el.stripped_strings) if t and t not in ("·", "|", "En emisión", "Plato fuerte"))
+        mh = R_HR.search(full)
         if not mh:
             continue
         h1, m1, h2, m2 = map(int, mh.groups())
         ini, fin = fch.replace(hour=h1, minute=m1), fch.replace(hour=h2, minute=m2)
         fin = fin + timedelta(days=1) if fin <= ini else fin
+        resto = R_DUR.sub("", full[mh.end():].strip()).strip(" ·|")
+        gs = []
+        for k in sorted(CATS, key=len, reverse=True):
+            if resto == k or resto.endswith(f" {k}"):
+                resto, gs = resto[:-len(k)].strip(" ·|"), [k]
+                break
+        if not resto:
+            continue
         im = el.find("img")
         ic = "" if not (im and im.get("src")) or "/logos/ch/" in im["src"] else urljoin(BASE, im["src"])
         alt = re.sub(r"^Cartel de\s+", "", (im.get("alt") or "").strip(), flags=re.I) if im else ""
-        ut, ok = [], False
-        for t in tzs:
-            if not ok and R_HR.search(t):
-                ok, rs = True, R_DUR.sub("", R_HR.split(t)[-1].strip()).strip()
-                ut += [rs] if rs else []
-            elif ok and not R_DUR.fullmatch(t):
-                ut.append(t)
-        gs = []
-        while ut and ut[-1] in CATS:
-            gs.insert(0, ut.pop())
-        for k in sorted(CATS, key=len, reverse=True):
-            if ut and ut[-1].endswith(f" {k}"):
-                ut[-1], gs = ut[-1][:-len(k)].strip(" ·|"), ([k] if k not in gs else []) + gs
-                break
-        if not ut:
-            continue
-        tit = (alt if alt and len(alt) <= 90 else ut[0].split(". ", 1)[0])[:90]
-        ut = [tit, ut[0][len(tit):].strip(" :·-")] + ut[1:] if ut[0].startswith(tit) and len(ut[0]) > len(tit) else ut
-        sub, si = "", []
-        for it in (x for x in ut[1:] if x and x != tit):
-            if not sub and R_TMP.search(it):
-                sub = it
-            else:
-                si.append(it)
-        sin = " ".join(si).strip()
-        ma, me, mn = R_YR.search(f"{sub} {sin}"), R_AG.search(f"{sub} {sin}"), R_SC.search(f"{sub} {sin}")
+        tit = (alt if alt and len(alt) <= 90 else resto.split(". ", 1)[0])[:90]
+        sin = resto[len(tit):].strip(" :·-") if resto.lower().startswith(tit.lower()) else resto
+        ms = R_TMP.search(sin)
+        sub = ms.group(1) if ms else ""
+        sin = (sin[:ms.start()] + " " + sin[ms.end():]).strip(" :·-") if ms else sin
+        ma, me, mn = R_YR.search(sin), R_AG.search(sin), R_SC.search(sin)
         yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
         eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
@@ -100,7 +92,7 @@ def parrilla(c):
     return c, sorted(progs, key=lambda x: x[0])
 
 def main():
-    cs, res = canales(), []
+    cs = canales()
     with ThreadPoolExecutor(max_workers=12) as pool:
         res = [f.result() for f in as_completed([pool.submit(parrilla, c) for c in cs])]
     tv, esc = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
