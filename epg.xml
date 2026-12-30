@@ -1,1273 +1,1273 @@
 <?xml version='1.0' encoding='utf-8'?>
 <tv generator-info-name="tvguia-xmltv">
-  <channel id="Sky News International">
-    <display-name lang="es">Sky News International</display-name>
-  </channel>
-  <channel id="OndaCero.TV">
-    <display-name lang="es">Onda Cero</display-name>
-  </channel>
-  <channel id="Negocios.TV">
-    <display-name lang="es">Negocios TV</display-name>
-  </channel>
-  <channel id="France.24.Espanol.fr">
-    <display-name lang="es">France 24 Español</display-name>
-  </channel>
-  <channel id="France 5">
-    <display-name lang="es">France 5</display-name>
-  </channel>
-  <channel id="France 2">
-    <display-name lang="es">France 2</display-name>
-  </channel>
-  <channel id="Euronews.TV">
-    <display-name lang="es">Euronews</display-name>
-  </channel>
-  <channel id="EnergeekRetro.TV">
-    <display-name lang="es">EnerGeek Retro</display-name>
-  </channel>
-  <channel id="EnergeekFan.TV">
-    <display-name lang="es">EnerGeek Fan</display-name>
-  </channel>
-  <channel id="ElPais.TV">
-    <display-name lang="es">El País</display-name>
-  </channel>
-  <channel id="ElConfidencial.TV">
-    <display-name lang="es">El Confidencial</display-name>
-  </channel>
-  <channel id="CNBC Europe HD">
-    <display-name lang="es">CNBC Europe</display-name>
-  </channel>
-  <channel id="CGTN Español">
-    <display-name lang="es">CGTN Español</display-name>
-  </channel>
-  <channel id="Bloomberg TV Europe">
-    <display-name lang="es">Bloomberg TV Europe</display-name>
-  </channel>
-  <channel id="BBC World News Europe HD">
-    <display-name lang="es">BBC News</display-name>
-  </channel>
-  <channel id="AMC Western">
-    <display-name lang="es">AMC Western</display-name>
-  </channel>
-  <channel id="Al Jazeera English HD">
-    <display-name lang="es">Al Jazeera English</display-name>
-  </channel>
-  <channel id="324.TV">
-    <display-name lang="es">3CatInfo</display-name>
-  </channel>
-  <channel id="24 horas Cataluña">
-    <display-name lang="es">24 horas Cataluña</display-name>
-  </channel>
-  <channel id="24 horas Canarias">
-    <display-name lang="es">24 horas Canarias</display-name>
-  </channel>
-  <channel id="1+1 International">
-    <display-name lang="es">1+1 International</display-name>
-  </channel>
-  <channel id="13.TV">
-    <display-name lang="es">Trece</display-name>
-  </channel>
-  <channel id="24H_CAN.TV">
-    <display-name lang="es">24h Canarias</display-name>
-  </channel>
-  <channel id="24H_CAT.TV">
-    <display-name lang="es">24h Catalunya</display-name>
-  </channel>
-  <channel id="3ABN.us2">
-    <display-name lang="es">3ABN USA</display-name>
-  </channel>
-  <channel id="4FUN.TV.pl">
-    <display-name lang="es">4FUN TV Polonia</display-name>
-  </channel>
-  <channel id="5cf0622da00ca1e2f6fac712">
-    <display-name lang="es">EstrellaTV</display-name>
-  </channel>
-  <channel id="643054b1fc3be59477853717-66ccac69fdf9cd3a568ef135">
-    <display-name lang="es">UFC</display-name>
-  </channel>
-  <channel id="7 Región de Murcia">
-    <display-name lang="es">7 Región de Murcia</display-name>
-  </channel>
-  <channel id="7Rioja.TV">
-    <display-name lang="es">7 La Rioja</display-name>
-  </channel>
-  <channel id="7TV_Andalucía.TV">
-    <display-name lang="es">7TV Andalucía</display-name>
-  </channel>
-  <channel id="8M.TV">
-    <display-name lang="es">La 8 Mediterráneo</display-name>
-  </channel>
-  <channel id="9LaLoma.TV">
-    <display-name lang="es">9 la Loma TV</display-name>
-  </channel>
-  <channel id="A24.ar">
-    <display-name lang="es">A24 Argentina</display-name>
-  </channel>
-  <channel id="ADN NOTICIAS.mx">
-    <display-name lang="es">ADN Noticias Mexico</display-name>
-  </channel>
-  <channel id="Africanews.gh">
-    <display-name lang="es">AfricaNews</display-name>
-  </channel>
-  <channel id="AGROTENDENCIA.ve">
-    <display-name lang="es">Agrotendencia</display-name>
-  </channel>
-  <channel id="Al cielo con ella">
-    <display-name lang="es">Al cielo con ella</display-name>
-  </channel>
-  <channel id="Alacanti.TV">
-    <display-name lang="es">Alacantí TV</display-name>
-  </channel>
-  <channel id="Altoaragón Televisión">
-    <display-name lang="es">Altoaragón Televisión</display-name>
-  </channel>
-  <channel id="AMC Selekt TV">
-    <display-name lang="es">SELEKT</display-name>
-  </channel>
-  <channel id="AMC+ Connect">
-    <display-name lang="es">AMC+ Connect</display-name>
-  </channel>
-  <channel id="Anime Visión">
-    <display-name lang="es">Anime Visión</display-name>
-  </channel>
-  <channel id="Anime Visión Classics">
-    <display-name lang="es">Anime Visión Classics</display-name>
-  </channel>
-  <channel id="Aquí no hay quién viva">
-    <display-name lang="es">Aquí no hay quién viva</display-name>
-  </channel>
-  <channel id="AragonTV_INT.TV">
-    <display-name lang="es">Aragón TV INT</display-name>
-  </channel>
-  <channel id="Arirang TV HD">
-    <display-name lang="es">Arirang TV</display-name>
-  </channel>
-  <channel id="Atlántico TV">
-    <display-name lang="es">Atlántico Televisión</display-name>
-  </channel>
-  <channel id="ATV Andorra Televisión">
-    <display-name lang="es">ATV Andorra</display-name>
-  </channel>
-  <channel id="BBC Earth">
-    <display-name lang="es">BBC Earth</display-name>
-  </channel>
-  <channel id="BBC Top Gear">
-    <display-name lang="es">BBC Top Gear</display-name>
-  </channel>
-  <channel id="beIN SPORTS en español">
-    <display-name lang="es">beIN SPORTS en español</display-name>
-  </channel>
-  <channel id="beIN SPORTS XTRA ñ">
-    <display-name lang="es">beIN SPORTS XTRA ñ</display-name>
-  </channel>
-  <channel id="Betis TV">
-    <display-name lang="es">Betis TV</display-name>
-  </channel>
-  <channel id="BFM.TV.fr">
-    <display-name lang="es">BFM TV Francia</display-name>
-  </channel>
-  <channel id="Bloomberg Television.us">
-    <display-name lang="es">Bloomberg USA</display-name>
-  </channel>
-  <channel id="BonDiaTV_CAT.TV">
-    <display-name lang="es">Bon Dia TV</display-name>
-  </channel>
-  <channel id="BTV.TV">
-    <display-name lang="es">betevé</display-name>
-  </channel>
-  <channel id="C33.TV">
-    <display-name lang="es">33</display-name>
-  </channel>
-  <channel id="Canal 26.ar">
-    <display-name lang="es">Canal 26 (Argentina)</display-name>
-  </channel>
-  <channel id="Canal Blau">
-    <display-name lang="es">Canal Blau</display-name>
-  </channel>
-  <channel id="Canal de las Estrellas">
-    <display-name lang="es">Canal de las Estrellas</display-name>
-  </channel>
-  <channel id="Canal Extremadura SAT">
-    <display-name lang="es">Canal Extremadura SAT</display-name>
-  </channel>
-  <channel id="Canal Málaga">
-    <display-name lang="es">Canal Málaga</display-name>
-  </channel>
-  <channel id="Canal Once.mx">
-    <display-name lang="es">Canal Once Mexico</display-name>
-  </channel>
-  <channel id="Canal Parlamento">
-    <display-name lang="es">Canal Parlamento</display-name>
-  </channel>
-  <channel id="Canal RED">
-    <display-name lang="es">Canal Red</display-name>
-  </channel>
-  <channel id="Canal TRO.co">
-    <display-name lang="es">Canal TRO Colombia</display-name>
-  </channel>
-  <channel id="Canal.America.TV.(Argentina).ar">
-    <display-name lang="es">América TV Argentina</display-name>
-  </channel>
-  <channel id="Canal.América.TeVé.sv">
-    <display-name lang="es">America TeVe USA</display-name>
-  </channel>
-  <channel id="Canal.Enlace.(TBN).cr">
-    <display-name lang="es">Enlace TV Costa Rica</display-name>
-  </channel>
-  <channel id="Canal.Teleamazonas.sv">
-    <display-name lang="es">TeleAmazonas Ecuador</display-name>
-  </channel>
-  <channel id="Canal.Telefuturo.sv">
-    <display-name lang="es">Telefuturo Paraguay</display-name>
-  </channel>
-  <channel id="Canal.Unicanal.sv">
-    <display-name lang="es">Unicanal Paraguay</display-name>
-  </channel>
-  <channel id="Canal4_Tenerife.TV">
-    <display-name lang="es">Canal 4 Tenerife</display-name>
-  </channel>
-  <channel id="CanalCosta">
-    <display-name lang="es">CanalCosta</display-name>
-  </channel>
-  <channel id="Caracol TV">
-    <display-name lang="es">Caracol TV</display-name>
-  </channel>
-  <channel id="Caza y Pesca HD">
-    <display-name lang="es">Caza y Pesca</display-name>
-  </channel>
-  <channel id="Cazavisión">
-    <display-name lang="es">Cazavisión</display-name>
-  </channel>
-  <channel id="CeutaTV.orange">
-    <display-name lang="es">Ceuta Play TV</display-name>
-  </channel>
-  <channel id="CGTN Documentary">
-    <display-name lang="es">CGTN Documentary China</display-name>
-  </channel>
-  <channel id="CGTN.TV">
-    <display-name lang="es">CGTN China</display-name>
-  </channel>
-  <channel id="Channel.NewsAsia.hk">
-    <display-name lang="es">Channel NewsAsia</display-name>
-  </channel>
-  <channel id="Cheddar.us2">
-    <display-name lang="es">Cheddar USA</display-name>
-  </channel>
-  <channel id="Clan.TV">
-    <display-name lang="es">Clan</display-name>
-  </channel>
-  <channel id="Classica HD">
-    <display-name lang="es">Classica</display-name>
-  </channel>
-  <channel id="CNEWS.fr">
-    <display-name lang="es">CNEWS Francia</display-name>
-  </channel>
-  <channel id="CNN.Portugal.HD.pt">
-    <display-name lang="es">CNN Portugal</display-name>
-  </channel>
-  <channel id="CNNInt.TV">
-    <display-name lang="es">CNN Internacional</display-name>
-  </channel>
-  <channel id="Cocina">
-    <display-name lang="es">Cocina</display-name>
-  </channel>
-  <channel id="Condavision.TV">
-    <display-name lang="es">Condavisión</display-name>
-  </channel>
-  <channel id="CRONICA TV.ar">
-    <display-name lang="es">Crónica TV Argentina</display-name>
-  </channel>
-  <channel id="Cubavision.TV">
-    <display-name lang="es">Cubavisión TV Cuba</display-name>
-  </channel>
-  <channel id="Cubavisión Internacional HD">
-    <display-name lang="es">Cubavisión Internacional</display-name>
-  </channel>
-  <channel id="Current.Time.HD.be">
-    <display-name lang="es">Current Time TV</display-name>
-  </channel>
-  <channel id="DAZN 3 HD">
-    <display-name lang="es">DAZN 3</display-name>
-  </channel>
-  <channel id="DAZN 4 HD">
-    <display-name lang="es">DAZN 4</display-name>
-  </channel>
-  <channel id="DAZN Baloncesto">
-    <display-name lang="es">DAZN Baloncesto</display-name>
-  </channel>
-  <channel id="DAZN Baloncesto 2">
-    <display-name lang="es">DAZN Baloncesto 2</display-name>
-  </channel>
-  <channel id="DAZN Baloncesto 3">
-    <display-name lang="es">DAZN Baloncesto 3</display-name>
-  </channel>
-  <channel id="DAZN LaLiga 2 HD">
-    <display-name lang="es">DAZN LaLiga 2</display-name>
-  </channel>
-  <channel id="DAZN MotoGP">
-    <display-name lang="es">DAZN MotoGP</display-name>
-  </channel>
-  <channel id="DBike">
-    <display-name lang="es">DBike</display-name>
-  </channel>
-  <channel id="DE | Eurosport 1">
-    <display-name lang="es">DE | Eurosport 1</display-name>
-  </channel>
-  <channel id="DE | Eurosport 2">
-    <display-name lang="es">DE | Eurosport 2</display-name>
-  </channel>
-  <channel id="DE | More than Sports TV">
-    <display-name lang="es">MoreThanSports TV</display-name>
-  </channel>
-  <channel id="DE | Motorvision+">
-    <display-name lang="es">DE | Motorvision+</display-name>
-  </channel>
-  <channel id="DE | Sky Sport F1">
-    <display-name lang="es">DE | Sky Sport F1</display-name>
-  </channel>
-  <channel id="DE | Sky Sport Golf">
-    <display-name lang="es">DE | Sky Sport Golf</display-name>
-  </channel>
-  <channel id="DE | Sky Sport Premier League">
-    <display-name lang="es">DE | Sky Sport Premier League</display-name>
-  </channel>
-  <channel id="DE | Sky Sport Tennis">
-    <display-name lang="es">DE | Sky Sport Tennis</display-name>
-  </channel>
-  <channel id="DE | Sky Sport Top Event">
-    <display-name lang="es">DE | Sky Sport Top Event</display-name>
-  </channel>
-  <channel id="DE | sport1">
-    <display-name lang="es">DE | sport1</display-name>
-  </channel>
-  <channel id="Decasa">
-    <display-name lang="es">Decasa</display-name>
-  </channel>
-  <channel id="DiezTV_Andujar.TV">
-    <display-name lang="es">Diez TV Andújar</display-name>
-  </channel>
-  <channel id="DiezTV_LasVillas.TV">
-    <display-name lang="es">Diez TV Las Villas</display-name>
-  </channel>
-  <channel id="DiezTV_Ubeda.TV">
-    <display-name lang="es">Diez TV Úbeda</display-name>
-  </channel>
-  <channel id="Digi 24.ro">
-    <display-name lang="es">Digi24 Rumanía</display-name>
-  </channel>
-  <channel id="Discovery Turbo">
-    <display-name lang="es">Discovery Turbo</display-name>
-  </channel>
-  <channel id="Disney+">
-    <display-name lang="es">Disney+</display-name>
-  </channel>
-  <channel id="Distrito.TV">
-    <display-name lang="es">Distrito TV</display-name>
-  </channel>
-  <channel id="DK:.Bloomberg.Originals.be">
-    <display-name lang="es">Bloomberg Originals</display-name>
-  </channel>
-  <channel id="DSPORTS">
-    <display-name lang="es">DSPORTS</display-name>
-  </channel>
-  <channel id="DSPORTS 2">
-    <display-name lang="es">DSPORTS 2</display-name>
-  </channel>
-  <channel id="DSPORTS 3">
-    <display-name lang="es">DSPORTS 3</display-name>
-  </channel>
-  <channel id="DSPORTS 5">
-    <display-name lang="es">DSPORTS 5</display-name>
-  </channel>
-  <channel id="DSPORTS Fight">
-    <display-name lang="es">DSPORTS Fight</display-name>
-  </channel>
-  <channel id="DSPORTS Motor">
-    <display-name lang="es">DSPORTS Motor</display-name>
-  </channel>
-  <channel id="Déjate de Historias TV">
-    <display-name lang="es">Déjate de Historias TV</display-name>
-  </channel>
-  <channel id="E3.TV">
-    <display-name lang="es">Esport 3</display-name>
-  </channel>
-  <channel id="El 9 TV">
-    <display-name lang="es">El 9 TV</display-name>
-  </channel>
-  <channel id="El club de la comedia">
-    <display-name lang="es">El club de la comedia</display-name>
-  </channel>
-  <channel id="El Hormiguero">
-    <display-name lang="es">El Hormiguero</display-name>
-  </channel>
-  <channel id="Elche7.TV">
-    <display-name lang="es">Elche 7 TV</display-name>
-  </channel>
-  <channel id="ElToroTV.TV">
-    <display-name lang="es">El Toro TV</display-name>
-  </channel>
-  <channel id="Equipo de investigación">
-    <display-name lang="es">Equipo de investigación</display-name>
-  </channel>
-  <channel id="ESNE.us">
-    <display-name lang="es">ESNE</display-name>
-  </channel>
-  <channel id="ESPN">
-    <display-name lang="es">ESPN</display-name>
-  </channel>
-  <channel id="ESPN 2">
-    <display-name lang="es">ESPN 2</display-name>
-  </channel>
-  <channel id="ESPN 3">
-    <display-name lang="es">ESPN 3</display-name>
-  </channel>
-  <channel id="ESPN 4">
-    <display-name lang="es">ESPN 4</display-name>
-  </channel>
-  <channel id="ESPN Deportes">
-    <display-name lang="es">ESPN Deportes</display-name>
-  </channel>
-  <channel id="EsTuTele.TV">
-    <display-name lang="es">EsTuTele</display-name>
-  </channel>
-  <channel id="etb1ON">
-    <display-name lang="es">ETB1 ON</display-name>
-  </channel>
-  <channel id="etb2ON">
-    <display-name lang="es">ETB2 ON</display-name>
-  </channel>
-  <channel id="ETBON_Conquistador.TV">
-    <display-name lang="es">El Conquistador (ETB On)</display-name>
-  </channel>
-  <channel id="ETBON_Vascos_mundo.TV">
-    <display-name lang="es">Vascos por el mundo (ETB On)</display-name>
-  </channel>
-  <channel id="ETBON_VayaSemanita.TV">
-    <display-name lang="es">Vaya Semanita (ETB On)</display-name>
-  </channel>
-  <channel id="Euronews.English.gr">
-    <display-name lang="es">Euronews English</display-name>
-  </channel>
-  <channel id="EWTN.TV">
-    <display-name lang="es">EWTN</display-name>
-  </channel>
-  <channel id="Excelsior TV.mx">
-    <display-name lang="es">Excelsior Mexico</display-name>
-  </channel>
-  <channel id="Extremadura.TV">
-    <display-name lang="es">Canal Extremadura</display-name>
-  </channel>
-  <channel id="FANPLAY TV">
-    <display-name lang="es">FANPLAY TV</display-name>
-  </channel>
-  <channel id="FashionTV">
-    <display-name lang="es">FashionTV</display-name>
-  </channel>
-  <channel id="FIBA3x3">
-    <display-name lang="es">FIBA3x3</display-name>
-  </channel>
-  <channel id="FIFA+">
-    <display-name lang="es">FIFA+</display-name>
-  </channel>
-  <channel id="Fight Time">
-    <display-name lang="es">Fight Time</display-name>
-  </channel>
-  <channel id="Flooxer">
-    <display-name lang="es">Flooxer</display-name>
-  </channel>
-  <channel id="FORO TV.mx">
-    <display-name lang="es">FORO TV Mexico</display-name>
-  </channel>
-  <channel id="FOX Deportes">
-    <display-name lang="es">FOX Deportes</display-name>
-  </channel>
-  <channel id="FOX Live Now USA">
-    <display-name lang="es">FOX Live Now USA</display-name>
-  </channel>
-  <channel id="FOX SPORTS">
-    <display-name lang="es">FOX SPORTS</display-name>
-  </channel>
-  <channel id="FOX SPORTS 2">
-    <display-name lang="es">FOX SPORTS 2</display-name>
-  </channel>
-  <channel id="FOX SPORTS 3">
-    <display-name lang="es">FOX SPORTS 3</display-name>
-  </channel>
-  <channel id="Fox.News.Channel.ca2">
-    <display-name lang="es">Fox News</display-name>
-  </channel>
-  <channel id="France.24.English.HD.be">
-    <display-name lang="es">France 24 English</display-name>
-  </channel>
-  <channel id="France24.TV">
-    <display-name lang="es">France 24 (francés)</display-name>
-  </channel>
-  <channel id="Franceinfo.fr">
-    <display-name lang="es">franceinfo: Francia</display-name>
-  </channel>
-  <channel id="Galavisión">
-    <display-name lang="es">Galavisión</display-name>
-  </channel>
-  <channel id="Galicia TV">
-    <display-name lang="es">Galicia TV</display-name>
-  </channel>
-  <channel id="Gametoon">
-    <display-name lang="es">Gametoon</display-name>
-  </channel>
-  <channel id="Garage TV">
-    <display-name lang="es">Garage TV</display-name>
-  </channel>
-  <channel id="GB News.uk">
-    <display-name lang="es">GB News Reino Unido</display-name>
-  </channel>
-  <channel id="GCM">
-    <display-name lang="es">GCM</display-name>
-  </channel>
-  <channel id="Gol TV">
-    <display-name lang="es">Replay</display-name>
-  </channel>
-  <channel id="Gulli">
-    <display-name lang="es">Gulli</display-name>
-  </channel>
-  <channel id="HBO Max">
-    <display-name lang="es">HBO Max</display-name>
-  </channel>
-  <channel id="HOLA_Play.TV">
-    <display-name lang="es">¡HOLA! Play</display-name>
-  </channel>
-  <channel id="Horse TV">
-    <display-name lang="es">Horse TV</display-name>
-  </channel>
-  <channel id="Huelva TV">
-    <display-name lang="es">Huelva TV</display-name>
-  </channel>
-  <channel id="i24 News">
-    <display-name lang="es">i24 News</display-name>
-  </channel>
-  <channel id="Iberalia caza">
-    <display-name lang="es">Iberalia caza</display-name>
-  </channel>
-  <channel id="Iberalia pesca">
-    <display-name lang="es">Iberalia pesca</display-name>
-  </channel>
-  <channel id="Iberalia TV">
-    <display-name lang="es">Iberalia TV</display-name>
-  </channel>
-  <channel id="Imas.TV">
-    <display-name lang="es">Imás TV</display-name>
-  </channel>
-  <channel id="India.Today.in">
-    <display-name lang="es">India Today</display-name>
-  </channel>
-  <channel id="Información TV">
-    <display-name lang="es">Información TV</display-name>
-  </channel>
-  <channel id="Inquietos atresplayer">
-    <display-name lang="es">Inquietos atresplayer</display-name>
-  </channel>
-  <channel id="InterAlmeria.TV">
-    <display-name lang="es">Interalmería TV</display-name>
-  </channel>
-  <channel id="Kidz">
-    <display-name lang="es">Kidz</display-name>
-  </channel>
-  <channel id="La 8 Bierzo">
-    <display-name lang="es">La 8 Bierzo</display-name>
-  </channel>
-  <channel id="La 8 Burgos">
-    <display-name lang="es">La 8 Burgos</display-name>
-  </channel>
-  <channel id="La 8 León">
-    <display-name lang="es">La 8 León</display-name>
-  </channel>
-  <channel id="La 8 Palencia">
-    <display-name lang="es">La 8 Palencia</display-name>
-  </channel>
-  <channel id="La 8 Salamanca">
-    <display-name lang="es">La 8 Salamanca</display-name>
-  </channel>
-  <channel id="La 8 Segovia">
-    <display-name lang="es">La 8 Segovia</display-name>
-  </channel>
-  <channel id="La 8 Soria">
-    <display-name lang="es">La 8 Soria</display-name>
-  </channel>
-  <channel id="La 8 Valladolid">
-    <display-name lang="es">La 8 Valladolid</display-name>
-  </channel>
-  <channel id="La 8 Zamora">
-    <display-name lang="es">La 8 Zamora</display-name>
-  </channel>
-  <channel id="La 8 Ávila">
-    <display-name lang="es">La 8 Ávila</display-name>
-  </channel>
-  <channel id="La Promesa">
-    <display-name lang="es">La Promesa</display-name>
-  </channel>
-  <channel id="La Revuelta">
-    <display-name lang="es">La Revuelta</display-name>
-  </channel>
-  <channel id="La1.TV">
-    <display-name lang="es">La 1</display-name>
-  </channel>
-  <channel id="La1_CAN.TV">
-    <display-name lang="es">La 1 Canarias</display-name>
-  </channel>
-  <channel id="La1_CAT.TV">
-    <display-name lang="es">La 1 Catalunya</display-name>
-  </channel>
-  <channel id="La2.TV">
-    <display-name lang="es">La 2</display-name>
-  </channel>
-  <channel id="La2_CAN.TV">
-    <display-name lang="es">La 2 Canarias</display-name>
-  </channel>
-  <channel id="La2_CAT.TV">
-    <display-name lang="es">La 2 Catalunya</display-name>
-  </channel>
-  <channel id="LA7.HD.it">
-    <display-name lang="es">La7 Italia</display-name>
-  </channel>
-  <channel id="LaLiga TV Hypermotion 2">
-    <display-name lang="es">LaLiga TV Hypermotion 2</display-name>
-  </channel>
-  <channel id="LaLiga TV Hypermotion 3">
-    <display-name lang="es">LaLiga TV Hypermotion 3</display-name>
-  </channel>
-  <channel id="LATINA.HD.(Latina.HD).pe">
-    <display-name lang="es">Latina Perú</display-name>
-  </channel>
-  <channel id="Liga U">
-    <display-name lang="es">Liga U</display-name>
-  </channel>
-  <channel id="Los Conciertos de Radio 3">
-    <display-name lang="es">Los Conciertos de Radio 3</display-name>
-  </channel>
-  <channel id="Love the Planet">
-    <display-name lang="es">Love the Planet</display-name>
-  </channel>
-  <channel id="M+ Baloncesto">
-    <display-name lang="es">M+ Baloncesto</display-name>
-  </channel>
-  <channel id="M+ Baloncesto 2">
-    <display-name lang="es">M+ Baloncesto 2</display-name>
-  </channel>
-  <channel id="M+ Deportes 2 HD">
-    <display-name lang="es">M+ Deportes 2</display-name>
-  </channel>
-  <channel id="M+ Deportes 3">
-    <display-name lang="es">M+ Deportes 3</display-name>
-  </channel>
-  <channel id="M+ Deportes 4">
-    <display-name lang="es">M+ Deportes 4</display-name>
-  </channel>
-  <channel id="M+ Deportes 5">
-    <display-name lang="es">M+ Deportes 5</display-name>
-  </channel>
-  <channel id="M+ Deportes 6">
-    <display-name lang="es">M+ Deportes 6</display-name>
-  </channel>
-  <channel id="M+ Golf">
-    <display-name lang="es">M+ Golf</display-name>
-  </channel>
-  <channel id="M+ Golf 2">
-    <display-name lang="es">M+ Golf 2</display-name>
-  </channel>
-  <channel id="M+ LaLiga 2 HDR">
-    <display-name lang="es">M+ LaLiga 2 HDR</display-name>
-  </channel>
-  <channel id="M+ LaLiga 3">
-    <display-name lang="es">M+ LaLiga 3</display-name>
-  </channel>
-  <channel id="M+ LaLiga 4">
-    <display-name lang="es">M+ LaLiga 4</display-name>
-  </channel>
-  <channel id="M+ LaLiga HDR">
-    <display-name lang="es">M+ LaLiga HDR</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 10">
-    <display-name lang="es">M+ Liga de Campeones 10</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 11">
-    <display-name lang="es">M+ Liga de Campeones 11</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 12">
-    <display-name lang="es">M+ Liga de Campeones 12</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 13">
-    <display-name lang="es">M+ Liga de Campeones 13</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 2">
-    <display-name lang="es">M+ Liga de Campeones 2</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 3">
-    <display-name lang="es">M+ Liga de Campeones 3</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 4">
-    <display-name lang="es">M+ Liga de Campeones 4</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 5">
-    <display-name lang="es">M+ Liga de Campeones 5</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 6">
-    <display-name lang="es">M+ Liga de Campeones 6</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 7">
-    <display-name lang="es">M+ Liga de Campeones 7</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 8">
-    <display-name lang="es">M+ Liga de Campeones 8</display-name>
-  </channel>
-  <channel id="M+ Liga de Campeones 9">
-    <display-name lang="es">M+ Liga de Campeones 9</display-name>
-  </channel>
-  <channel id="M+ Vamos 2">
-    <display-name lang="es">M+ Vamos 2</display-name>
-  </channel>
-  <channel id="M+ Vamos 3">
-    <display-name lang="es">M+ Vamos 3</display-name>
-  </channel>
-  <channel id="M+ Wimbledon">
-    <display-name lang="es">M+ Wimbledon</display-name>
-  </channel>
-  <channel id="M6">
-    <display-name lang="es">M6</display-name>
-  </channel>
-  <channel id="MARIAVISIÓN.mx">
-    <display-name lang="es">María Visión España y Mexico</display-name>
-  </channel>
-  <channel id="mañana">
-    <display-name lang="es">mañana</display-name>
-  </channel>
-  <channel id="Medi1.TV">
-    <display-name lang="es">Medi1 TV Marruecos</display-name>
-  </channel>
-  <channel id="Mediaset Infinity">
-    <display-name lang="es">Mediaset Infinity</display-name>
-  </channel>
-  <channel id="Mexico Travel TV">
-    <display-name lang="es">Mexico Travel TV</display-name>
-  </channel>
-  <channel id="Milenio TV.mx">
-    <display-name lang="es">Milenio Mexico</display-name>
-  </channel>
-  <channel id="MirameTV.TV">
-    <display-name lang="es">Mírame TV</display-name>
-  </channel>
-  <channel id="Mitele_Calle.TV">
-    <display-name lang="es">En la calle (Mediaset Infinity)</display-name>
-  </channel>
-  <channel id="Mitele_Comedia.TV">
-    <display-name lang="es">Comedia (Mediaset Infinity)</display-name>
-  </channel>
-  <channel id="Mitele_Series.TV">
-    <display-name lang="es">Top Series (Mediaset Infinity)</display-name>
-  </channel>
-  <channel id="Mitele_Viajes.TV">
-    <display-name lang="es">Viajes (Mediaset Infinity)</display-name>
-  </channel>
-  <channel id="MMA TV">
-    <display-name lang="es">MMA TV</display-name>
-  </channel>
-  <channel id="Motorvision">
-    <display-name lang="es">Motorvision</display-name>
-  </channel>
-  <channel id="Movistar Plus HD">
-    <display-name lang="es">Movistar Plus+</display-name>
-  </channel>
-  <channel id="Mr Bean Animated">
-    <display-name lang="es">Mr Bean Animated</display-name>
-  </channel>
-  <channel id="MyPadel TV">
-    <display-name lang="es">MyPadel TV</display-name>
-  </channel>
-  <channel id="MyZen TV">
-    <display-name lang="es">MyZen TV</display-name>
-  </channel>
-  <channel id="NatureTime">
-    <display-name lang="es">NatureTime</display-name>
-  </channel>
-  <channel id="Nautical Channel">
-    <display-name lang="es">Nautical Channel</display-name>
-  </channel>
-  <channel id="Navarra TV 2">
-    <display-name lang="es">Navarra TV 2</display-name>
-  </channel>
-  <channel id="NBA League Pass">
-    <display-name lang="es">NBA League Pass</display-name>
-  </channel>
-  <channel id="NBA TV HD.co">
-    <display-name lang="es">NBA TV</display-name>
-  </channel>
-  <channel id="NFL Network (DAZN)">
-    <display-name lang="es">NFL Network (DAZN)</display-name>
-  </channel>
-  <channel id="NHK WORLD">
-    <display-name lang="es">NHK WORLD-JAPAN</display-name>
-  </channel>
-  <channel id="Noticias RCN">
-    <display-name lang="es">Noticias RCN</display-name>
-  </channel>
-  <channel id="NTN24.co">
-    <display-name lang="es">NTN24 América</display-name>
-  </channel>
-  <channel id="Nuestra Tele Internacional">
-    <display-name lang="es">Nuestra Tele Internacional</display-name>
-  </channel>
-  <channel id="Náutica TV">
-    <display-name lang="es">Náutica TV</display-name>
-  </channel>
-  <channel id="Nós Televisión">
-    <display-name lang="es">Nós Televisión</display-name>
-  </channel>
-  <channel id="Olot Televisió">
-    <display-name lang="es">Olot Televisió</display-name>
-  </channel>
-  <channel id="Oman.TV.HD.ae">
-    <display-name lang="es">Oman TV</display-name>
-  </channel>
-  <channel id="Onda Cádiz TV">
-    <display-name lang="es">Onda Cádiz</display-name>
-  </channel>
-  <channel id="Orange TV Fútbol">
-    <display-name lang="es">Orange TV Fútbol</display-name>
-  </channel>
-  <channel id="PANAMERICANA.TELEVISION.HD.(Panamericana.HD).pe">
-    <display-name lang="es">Panamericana Perú</display-name>
-  </channel>
-  <channel id="Paramount Network">
-    <display-name lang="es">Paramount Network</display-name>
-  </channel>
-  <channel id="Peppa Pig">
-    <display-name lang="es">Peppa Pig</display-name>
-  </channel>
-  <channel id="Pirineus TV">
-    <display-name lang="es">Pirineus TV</display-name>
-  </channel>
-  <channel id="plex.tv.BUZZR.plex">
-    <display-name lang="es">BUZZR TV USA</display-name>
-  </channel>
-  <channel id="plex.tv.Tastemade.plex">
-    <display-name lang="es">Tastemade</display-name>
-  </channel>
-  <channel id="Pocoyó">
-    <display-name lang="es">Pocoyó</display-name>
-  </channel>
-  <channel id="PopularMU.TV">
-    <display-name lang="es">Popular TV Murcia</display-name>
-  </channel>
-  <channel id="PopularTV_S.TV">
-    <display-name lang="es">Popular TV Cantabria</display-name>
-  </channel>
-  <channel id="Porto.Canal.HD.pt">
-    <display-name lang="es">Porto Canal Portugal</display-name>
-  </channel>
-  <channel id="Primera Federación">
-    <display-name lang="es">Primera Federación</display-name>
-  </channel>
-  <channel id="Primera Federación (DAZN)">
-    <display-name lang="es">Primera Federación (DAZN)</display-name>
-  </channel>
-  <channel id="Pro TV">
-    <display-name lang="es">Pro TV</display-name>
-  </channel>
-  <channel id="PTV Córdoba">
-    <display-name lang="es">PTV Córdoba</display-name>
-  </channel>
-  <channel id="PTV Linares">
-    <display-name lang="es">PTV Linares</display-name>
-  </channel>
-  <channel id="PTV Sevilla">
-    <display-name lang="es">PTV Sevilla</display-name>
-  </channel>
-  <channel id="Punt3.TV">
-    <display-name lang="es">Punt 3 Vall Uixó</display-name>
-  </channel>
-  <channel id="Radio Televisión Ceuta">
-    <display-name lang="es">RTVCE</display-name>
-  </channel>
-  <channel id="Radio.Italia.TV.be">
-    <display-name lang="es">Radio Italia TV</display-name>
-  </channel>
-  <channel id="RaiNews24.it">
-    <display-name lang="es">Rai News 24 Italia</display-name>
-  </channel>
-  <channel id="Red Bull TV">
-    <display-name lang="es">Red Bull TV</display-name>
-  </channel>
-  <channel id="Rede TV.br">
-    <display-name lang="es">RedeTV! Brasil</display-name>
-  </channel>
-  <channel id="Rede.Vida.br">
-    <display-name lang="es">Redevida Brasil</display-name>
-  </channel>
-  <channel id="RMTV.TV">
-    <display-name lang="es">Real Madrid TV</display-name>
-  </channel>
-  <channel id="RNE.TV">
-    <display-name lang="es">RNE para todos</display-name>
-  </channel>
-  <channel id="RNE_Radio3.TV">
-    <display-name lang="es">Radio 3</display-name>
-  </channel>
-  <channel id="RNE_Radio4.TV">
-    <display-name lang="es">Ràdio 4</display-name>
-  </channel>
-  <channel id="RNE_Radio5.TV">
-    <display-name lang="es">Radio 5</display-name>
-  </channel>
-  <channel id="RPP.HD.(RPP.HD).pe">
-    <display-name lang="es">RPP TV (Perú)</display-name>
-  </channel>
-  <channel id="RTL.102.5.HD.it">
-    <display-name lang="es">RTL 102.5 Italia</display-name>
-  </channel>
-  <channel id="RTP Internacional">
-    <display-name lang="es">RTP Internacional</display-name>
-  </channel>
-  <channel id="RTP.1.HD.pt">
-    <display-name lang="es">RTP 1 Portugal</display-name>
-  </channel>
-  <channel id="RTP.2.HD.pt">
-    <display-name lang="es">RTP 2 Portugal</display-name>
-  </channel>
-  <channel id="RTP.Açores.pt">
-    <display-name lang="es">RTP Açores Portugal</display-name>
-  </channel>
-  <channel id="RTP.Madeira.pt">
-    <display-name lang="es">RTP Madeira Portugal</display-name>
-  </channel>
-  <channel id="RTP.Notícias.HD.pt">
-    <display-name lang="es">RTP Notícias</display-name>
-  </channel>
-  <channel id="RTP.África.pt">
-    <display-name lang="es">RTP África</display-name>
-  </channel>
-  <channel id="RTVE Play">
-    <display-name lang="es">RTVE Play</display-name>
-  </channel>
-  <channel id="RTVE_Cocina.TV">
-    <display-name lang="es">Cocina (RTVE)</display-name>
-  </channel>
-  <channel id="RTVE_Conciertos_R3.TV">
-    <display-name lang="es">Conciertos Radio 3 (RTVE)</display-name>
-  </channel>
-  <channel id="RTVE_Cuentame.TV">
-    <display-name lang="es">Cuéntame (RTVE)</display-name>
-  </channel>
-  <channel id="RTVE_PopUp.TV">
-    <display-name lang="es">Al cielo con ella (RTVE)</display-name>
-  </channel>
-  <channel id="RTVE_Promesa.TV">
-    <display-name lang="es">La promesa (RTVE)</display-name>
-  </channel>
-  <channel id="Rugby Challenge Spain">
-    <display-name lang="es">Rugby Challenge Spain</display-name>
-  </channel>
-  <channel id="RunTime Clásicos">
-    <display-name lang="es">RunTime Clásicos</display-name>
-  </channel>
-  <channel id="San.Marino.RTV.it">
-    <display-name lang="es">San Marino RTV</display-name>
-  </channel>
-  <channel id="Sangre Fría">
-    <display-name lang="es">Sangre Fría</display-name>
-  </channel>
-  <channel id="Señal Colombia.co">
-    <display-name lang="es">Señal Colombia</display-name>
-  </channel>
-  <channel id="Sky.Sport.1.de">
-    <display-name lang="es">DE | Sky Sport 1</display-name>
-  </channel>
-  <channel id="Sky.Sport.10.de">
-    <display-name lang="es">DE | Sky Sport 10</display-name>
-  </channel>
-  <channel id="Sky.Sport.2.de">
-    <display-name lang="es">DE | Sky Sport 2</display-name>
-  </channel>
-  <channel id="Sky.Sport.3.de">
-    <display-name lang="es">DE | Sky Sport 3</display-name>
-  </channel>
-  <channel id="Sky.Sport.4.de">
-    <display-name lang="es">DE | Sky Sport 4</display-name>
-  </channel>
-  <channel id="Sky.Sport.Austria.1.HD.de">
-    <display-name lang="es">DE | Sky Sport Austria 1</display-name>
-  </channel>
-  <channel id="SolMusica.TV">
-    <display-name lang="es">Sol Música</display-name>
-  </channel>
-  <channel id="Somos Cine">
-    <display-name lang="es">Somos Cine</display-name>
-  </channel>
-  <channel id="Sportitalia.it">
-    <display-name lang="es">Sport Italia</display-name>
-  </channel>
-  <channel id="SportPublic TV (YouTube)">
-    <display-name lang="es">SportPublic TV (YouTube)</display-name>
-  </channel>
-  <channel id="Star TVE HD">
-    <display-name lang="es">Star TVE</display-name>
-  </channel>
-  <channel id="Surf Channel">
-    <display-name lang="es">Surf Channel</display-name>
-  </channel>
-  <channel id="SX3.TV">
-    <display-name lang="es">SX3</display-name>
-  </channel>
-  <channel id="Taroteame">
-    <display-name lang="es">Taroteame</display-name>
-  </channel>
-  <channel id="TDP.TV">
-    <display-name lang="es">Teledeporte</display-name>
-  </channel>
-  <channel id="Tele Elx">
-    <display-name lang="es">TeleElx</display-name>
-  </channel>
-  <channel id="Teleantioquia HD.co">
-    <display-name lang="es">Teleantioquia Colombia</display-name>
-  </channel>
-  <channel id="Telecaribe.co">
-    <display-name lang="es">Canal Telecaribe Colombia</display-name>
-  </channel>
-  <channel id="Telemadrid Internacional">
-    <display-name lang="es">Telemadrid Internacional</display-name>
-  </channel>
-  <channel id="telemiño">
-    <display-name lang="es">Telemiño</display-name>
-  </channel>
-  <channel id="Telemundo">
-    <display-name lang="es">Telemundo</display-name>
-  </channel>
-  <channel id="Teleonuba.TV">
-    <display-name lang="es">Teleonuba</display-name>
-  </channel>
-  <channel id="Telepacifico.co">
-    <display-name lang="es">Telepacifico Colombia</display-name>
-  </channel>
-  <channel id="TeleRibera">
-    <display-name lang="es">TeleRibera</display-name>
-  </channel>
-  <channel id="Telesur HD">
-    <display-name lang="es">Telesur</display-name>
-  </channel>
-  <channel id="TeleVigo.TV">
-    <display-name lang="es">TeleVigo</display-name>
-  </channel>
-  <channel id="Tennis Channel">
-    <display-name lang="es">Tennis Channel</display-name>
-  </channel>
-  <channel id="Tennis+">
-    <display-name lang="es">Tennis+</display-name>
-  </channel>
-  <channel id="Times.NOW.in">
-    <display-name lang="es">Times Now India</display-name>
-  </channel>
-  <channel id="tlnovelas">
-    <display-name lang="es">tlnovelas</display-name>
-  </channel>
-  <channel id="Toon Goggles">
-    <display-name lang="es">Toon Goggles</display-name>
-  </channel>
-  <channel id="Top_Barça.TV">
-    <display-name lang="es">Top Barça TV en Directo</display-name>
-  </channel>
-  <channel id="Torolé TV">
-    <display-name lang="es">Torolé TV</display-name>
-  </channel>
-  <channel id="TPA.TV">
-    <display-name lang="es">TPA7</display-name>
-  </channel>
-  <channel id="TPA8 Asturias">
-    <display-name lang="es">TPA8 Asturias</display-name>
-  </channel>
-  <channel id="TRACE Sports Stars">
-    <display-name lang="es">TRACE Sports Stars</display-name>
-  </channel>
-  <channel id="TRT World.tr">
-    <display-name lang="es">TRT World Turquía</display-name>
-  </channel>
-  <channel id="TUDN (Estados Unidos)">
-    <display-name lang="es">TUDN (Estados Unidos)</display-name>
-  </channel>
-  <channel id="TUDN (México)">
-    <display-name lang="es">TUDN (México)</display-name>
-  </channel>
-  <channel id="TuyaLaJanda.TV">
-    <display-name lang="es">Tuya La Janda TV</display-name>
-  </channel>
-  <channel id="TV Berguedà">
-    <display-name lang="es">TV Berguedà</display-name>
-  </channel>
-  <channel id="TV Chile">
-    <display-name lang="es">TV Chile</display-name>
-  </channel>
-  <channel id="TV Costa Brava">
-    <display-name lang="es">TV Costa Brava</display-name>
-  </channel>
-  <channel id="TV Melilla">
-    <display-name lang="es">TV Melilla</display-name>
-  </channel>
-  <channel id="TV PUBLICA HD.ar">
-    <display-name lang="es">TV Pública Argentina</display-name>
-  </channel>
-  <channel id="TV.Cultura.br">
-    <display-name lang="es">TV Cultura Brasil</display-name>
-  </channel>
-  <channel id="TV3.TV">
-    <display-name lang="es">TV3</display-name>
-  </channel>
-  <channel id="TV5 Monde Europe HD">
-    <display-name lang="es">TV5 Monde Europe</display-name>
-  </channel>
-  <channel id="TVC.TV">
-    <display-name lang="es">TV3.CAT</display-name>
-  </channel>
-  <channel id="TVE_INTER.TV">
-    <display-name lang="es">TVE Int. Europa</display-name>
-  </channel>
-  <channel id="TVE_STAR.TV">
-    <display-name lang="es">Star TVE Europa</display-name>
-  </channel>
-  <channel id="TVG Europa HD">
-    <display-name lang="es">TVG Europa</display-name>
-  </channel>
-  <channel id="TVGAL.TV">
-    <display-name lang="es">TVG</display-name>
-  </channel>
-  <channel id="tvmataró">
-    <display-name lang="es">tvmataró</display-name>
-  </channel>
-  <channel id="TVP.Polonia.be">
-    <display-name lang="es">TVP Polonia</display-name>
-  </channel>
-  <channel id="TyC Sports">
-    <display-name lang="es">TyC Sports</display-name>
-  </channel>
-  <channel id="UCL">
-    <display-name lang="es">UCL</display-name>
-  </channel>
-  <channel id="Unbeaten (DAZN)">
-    <display-name lang="es">Unbeaten (DAZN)</display-name>
-  </channel>
-  <channel id="UniMás">
-    <display-name lang="es">UniMás</display-name>
-  </channel>
-  <channel id="Univision">
-    <display-name lang="es">Univision</display-name>
-  </channel>
-  <channel id="UNTV News &amp; Rescue Filipinas">
-    <display-name lang="es">UNTV News &amp; Rescue Filipinas</display-name>
-  </channel>
-  <channel id="Valencia CF">
-    <display-name lang="es">Valencia CF</display-name>
-  </channel>
-  <channel id="Vinx.TV">
-    <display-name lang="es">Vinx TV</display-name>
-  </channel>
-  <channel id="Vision6.TV">
-    <display-name lang="es">Visión 6 TV</display-name>
-  </channel>
-  <channel id="VOTV">
-    <display-name lang="es">VOTV</display-name>
-  </channel>
-  <channel id="vt.24h-chile">
-    <display-name lang="es">24h Chile</display-name>
-  </channel>
-  <channel id="vt.abc-news-usa">
-    <display-name lang="es">ABC News USA</display-name>
-  </channel>
-  <channel id="vt.alcarria-tv">
-    <display-name lang="es">Alcarria TV</display-name>
-  </channel>
-  <channel id="vt.cartoon-network-latino">
-    <display-name lang="es">Cartoon Network Latino</display-name>
-  </channel>
-  <channel id="vt.el-10-del-barca">
-    <display-name lang="es">El 10 del Barça</display-name>
-  </channel>
-  <channel id="vt.factoria-de-carnaval">
-    <display-name lang="es">Factoría de Carnaval</display-name>
-  </channel>
-  <channel id="vt.flamengo-tv">
-    <display-name lang="es">Flamengo TV</display-name>
-  </channel>
-  <channel id="vt.mtmad-24h">
-    <display-name lang="es">mtmad 24h</display-name>
-  </channel>
-  <channel id="vt.nbc-news-usa">
-    <display-name lang="es">NBC News USA</display-name>
-  </channel>
-  <channel id="vt.noticias-univision-usa">
-    <display-name lang="es">Noticias Univision USA</display-name>
-  </channel>
-  <channel id="vt.tennis-tv-atp">
-    <display-name lang="es">Tennis TV (ATP)</display-name>
-  </channel>
-  <channel id="Weather.Nation.TV.HD.us2">
-    <display-name lang="es">WeatherNation USA</display-name>
-  </channel>
-  <channel id="WILLAX.(Willax).pe">
-    <display-name lang="es">Willax Perú</display-name>
-  </channel>
-  <channel id="WIPR Puerto Rico">
-    <display-name lang="es">WIPR Puerto Rico</display-name>
-  </channel>
-  <channel id="WTA TV">
-    <display-name lang="es">WTA TV</display-name>
-  </channel>
-  <channel id="Xarxa_Banyoles_TV.TV">
-    <display-name lang="es">Banyoles Televisió</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_10_Emporda.TV">
-    <display-name lang="es">Canal 10 Empordà</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_Reus_TV.TV">
-    <display-name lang="es">Canal Reus TV</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_Taronja_Anoia.TV">
-    <display-name lang="es">Canal Taronja Anoia</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_Taronja_Central.TV">
-    <display-name lang="es">Canal Taronja Central</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_Terrassa.TV">
-    <display-name lang="es">Canal Terrassa</display-name>
-  </channel>
-  <channel id="Xarxa_Canal_Terres_Ebre.TV">
-    <display-name lang="es">Canal Terres de l'Ebre</display-name>
-  </channel>
-  <channel id="Xarxa_Cugat_Media.TV">
-    <display-name lang="es">Cugat TV</display-name>
-  </channel>
-  <channel id="Xarxa_EmpordaTV.TV">
-    <display-name lang="es">Empordà TV</display-name>
-  </channel>
-  <channel id="Xarxa_ETV.TV">
-    <display-name lang="es">etv</display-name>
-  </channel>
-  <channel id="Xarxa_LleidaTV.TV">
-    <display-name lang="es">Lleida TV</display-name>
-  </channel>
-  <channel id="Xarxa_Penedes_TV.TV">
-    <display-name lang="es">Penedès TV</display-name>
-  </channel>
-  <channel id="Xarxa_TAC12.TV">
-    <display-name lang="es">TAC 12</display-name>
-  </channel>
-  <channel id="Xarxa_Televisio_BDN.TV">
-    <display-name lang="es">Badalona TV</display-name>
-  </channel>
-  <channel id="Xarxa_Televisio_Hospitalet.TV">
-    <display-name lang="es">L'Hospitalet TV</display-name>
-  </channel>
-  <channel id="Xarxa_Televisio_Ripolles.TV">
-    <display-name lang="es">TV del Ripollès</display-name>
+  <channel id="Xarxa_Valles_Visio.TV">
+    <display-name lang="es">Vallès Visió</display-name>
   </channel>
   <channel id="Xarxa_TV_Sabadell_Valles.TV">
     <display-name lang="es">TV Sabadell Vallès</display-name>
   </channel>
-  <channel id="Xarxa_Valles_Visio.TV">
-    <display-name lang="es">Vallès Visió</display-name>
+  <channel id="Xarxa_Televisio_Ripolles.TV">
+    <display-name lang="es">TV del Ripollès</display-name>
+  </channel>
+  <channel id="Xarxa_Televisio_Hospitalet.TV">
+    <display-name lang="es">L'Hospitalet TV</display-name>
+  </channel>
+  <channel id="Xarxa_Televisio_BDN.TV">
+    <display-name lang="es">Badalona TV</display-name>
+  </channel>
+  <channel id="Xarxa_TAC12.TV">
+    <display-name lang="es">TAC 12</display-name>
+  </channel>
+  <channel id="Xarxa_Penedes_TV.TV">
+    <display-name lang="es">Penedès TV</display-name>
+  </channel>
+  <channel id="Xarxa_LleidaTV.TV">
+    <display-name lang="es">Lleida TV</display-name>
+  </channel>
+  <channel id="Xarxa_ETV.TV">
+    <display-name lang="es">etv</display-name>
+  </channel>
+  <channel id="Xarxa_EmpordaTV.TV">
+    <display-name lang="es">Empordà TV</display-name>
+  </channel>
+  <channel id="Xarxa_Cugat_Media.TV">
+    <display-name lang="es">Cugat TV</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_Terres_Ebre.TV">
+    <display-name lang="es">Canal Terres de l'Ebre</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_Terrassa.TV">
+    <display-name lang="es">Canal Terrassa</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_Taronja_Central.TV">
+    <display-name lang="es">Canal Taronja Central</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_Taronja_Anoia.TV">
+    <display-name lang="es">Canal Taronja Anoia</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_Reus_TV.TV">
+    <display-name lang="es">Canal Reus TV</display-name>
+  </channel>
+  <channel id="Xarxa_Canal_10_Emporda.TV">
+    <display-name lang="es">Canal 10 Empordà</display-name>
+  </channel>
+  <channel id="Xarxa_Banyoles_TV.TV">
+    <display-name lang="es">Banyoles Televisió</display-name>
+  </channel>
+  <channel id="WTA TV">
+    <display-name lang="es">WTA TV</display-name>
+  </channel>
+  <channel id="WIPR Puerto Rico">
+    <display-name lang="es">WIPR Puerto Rico</display-name>
+  </channel>
+  <channel id="WILLAX.(Willax).pe">
+    <display-name lang="es">Willax Perú</display-name>
+  </channel>
+  <channel id="Weather.Nation.TV.HD.us2">
+    <display-name lang="es">WeatherNation USA</display-name>
+  </channel>
+  <channel id="vt.tennis-tv-atp">
+    <display-name lang="es">Tennis TV (ATP)</display-name>
+  </channel>
+  <channel id="vt.noticias-univision-usa">
+    <display-name lang="es">Noticias Univision USA</display-name>
+  </channel>
+  <channel id="vt.nbc-news-usa">
+    <display-name lang="es">NBC News USA</display-name>
+  </channel>
+  <channel id="vt.mtmad-24h">
+    <display-name lang="es">mtmad 24h</display-name>
+  </channel>
+  <channel id="vt.flamengo-tv">
+    <display-name lang="es">Flamengo TV</display-name>
+  </channel>
+  <channel id="vt.factoria-de-carnaval">
+    <display-name lang="es">Factoría de Carnaval</display-name>
+  </channel>
+  <channel id="vt.el-10-del-barca">
+    <display-name lang="es">El 10 del Barça</display-name>
+  </channel>
+  <channel id="vt.cartoon-network-latino">
+    <display-name lang="es">Cartoon Network Latino</display-name>
+  </channel>
+  <channel id="vt.alcarria-tv">
+    <display-name lang="es">Alcarria TV</display-name>
+  </channel>
+  <channel id="vt.abc-news-usa">
+    <display-name lang="es">ABC News USA</display-name>
+  </channel>
+  <channel id="vt.24h-chile">
+    <display-name lang="es">24h Chile</display-name>
+  </channel>
+  <channel id="VOTV">
+    <display-name lang="es">VOTV</display-name>
+  </channel>
+  <channel id="Vision6.TV">
+    <display-name lang="es">Visión 6 TV</display-name>
+  </channel>
+  <channel id="Vinx.TV">
+    <display-name lang="es">Vinx TV</display-name>
+  </channel>
+  <channel id="Valencia CF">
+    <display-name lang="es">Valencia CF</display-name>
+  </channel>
+  <channel id="UNTV News &amp; Rescue Filipinas">
+    <display-name lang="es">UNTV News &amp; Rescue Filipinas</display-name>
+  </channel>
+  <channel id="Univision">
+    <display-name lang="es">Univision</display-name>
+  </channel>
+  <channel id="UniMás">
+    <display-name lang="es">UniMás</display-name>
+  </channel>
+  <channel id="Unbeaten (DAZN)">
+    <display-name lang="es">Unbeaten (DAZN)</display-name>
+  </channel>
+  <channel id="UCL">
+    <display-name lang="es">UCL</display-name>
+  </channel>
+  <channel id="TyC Sports">
+    <display-name lang="es">TyC Sports</display-name>
+  </channel>
+  <channel id="TVP.Polonia.be">
+    <display-name lang="es">TVP Polonia</display-name>
+  </channel>
+  <channel id="tvmataró">
+    <display-name lang="es">tvmataró</display-name>
+  </channel>
+  <channel id="TVGAL.TV">
+    <display-name lang="es">TVG</display-name>
+  </channel>
+  <channel id="TVG Europa HD">
+    <display-name lang="es">TVG Europa</display-name>
+  </channel>
+  <channel id="TVE_STAR.TV">
+    <display-name lang="es">Star TVE Europa</display-name>
+  </channel>
+  <channel id="TVE_INTER.TV">
+    <display-name lang="es">TVE Int. Europa</display-name>
+  </channel>
+  <channel id="TVC.TV">
+    <display-name lang="es">TV3.CAT</display-name>
+  </channel>
+  <channel id="TV5 Monde Europe HD">
+    <display-name lang="es">TV5 Monde Europe</display-name>
+  </channel>
+  <channel id="TV3.TV">
+    <display-name lang="es">TV3</display-name>
+  </channel>
+  <channel id="TV.Cultura.br">
+    <display-name lang="es">TV Cultura Brasil</display-name>
+  </channel>
+  <channel id="TV PUBLICA HD.ar">
+    <display-name lang="es">TV Pública Argentina</display-name>
+  </channel>
+  <channel id="TV Melilla">
+    <display-name lang="es">TV Melilla</display-name>
+  </channel>
+  <channel id="TV Costa Brava">
+    <display-name lang="es">TV Costa Brava</display-name>
+  </channel>
+  <channel id="TV Chile">
+    <display-name lang="es">TV Chile</display-name>
+  </channel>
+  <channel id="TV Berguedà">
+    <display-name lang="es">TV Berguedà</display-name>
+  </channel>
+  <channel id="TuyaLaJanda.TV">
+    <display-name lang="es">Tuya La Janda TV</display-name>
+  </channel>
+  <channel id="TUDN (México)">
+    <display-name lang="es">TUDN (México)</display-name>
+  </channel>
+  <channel id="TUDN (Estados Unidos)">
+    <display-name lang="es">TUDN (Estados Unidos)</display-name>
+  </channel>
+  <channel id="TRT World.tr">
+    <display-name lang="es">TRT World Turquía</display-name>
+  </channel>
+  <channel id="TRACE Sports Stars">
+    <display-name lang="es">TRACE Sports Stars</display-name>
+  </channel>
+  <channel id="TPA8 Asturias">
+    <display-name lang="es">TPA8 Asturias</display-name>
+  </channel>
+  <channel id="TPA.TV">
+    <display-name lang="es">TPA7</display-name>
+  </channel>
+  <channel id="Torolé TV">
+    <display-name lang="es">Torolé TV</display-name>
+  </channel>
+  <channel id="Top_Barça.TV">
+    <display-name lang="es">Top Barça TV en Directo</display-name>
+  </channel>
+  <channel id="Toon Goggles">
+    <display-name lang="es">Toon Goggles</display-name>
+  </channel>
+  <channel id="tlnovelas">
+    <display-name lang="es">tlnovelas</display-name>
+  </channel>
+  <channel id="Times.NOW.in">
+    <display-name lang="es">Times Now India</display-name>
+  </channel>
+  <channel id="Tennis+">
+    <display-name lang="es">Tennis+</display-name>
+  </channel>
+  <channel id="Tennis Channel">
+    <display-name lang="es">Tennis Channel</display-name>
+  </channel>
+  <channel id="TeleVigo.TV">
+    <display-name lang="es">TeleVigo</display-name>
+  </channel>
+  <channel id="Telesur HD">
+    <display-name lang="es">Telesur</display-name>
+  </channel>
+  <channel id="TeleRibera">
+    <display-name lang="es">TeleRibera</display-name>
+  </channel>
+  <channel id="Telepacifico.co">
+    <display-name lang="es">Telepacifico Colombia</display-name>
+  </channel>
+  <channel id="Teleonuba.TV">
+    <display-name lang="es">Teleonuba</display-name>
+  </channel>
+  <channel id="Telemundo">
+    <display-name lang="es">Telemundo</display-name>
+  </channel>
+  <channel id="telemiño">
+    <display-name lang="es">Telemiño</display-name>
+  </channel>
+  <channel id="Telemadrid Internacional">
+    <display-name lang="es">Telemadrid Internacional</display-name>
+  </channel>
+  <channel id="Telecaribe.co">
+    <display-name lang="es">Canal Telecaribe Colombia</display-name>
+  </channel>
+  <channel id="Teleantioquia HD.co">
+    <display-name lang="es">Teleantioquia Colombia</display-name>
+  </channel>
+  <channel id="Tele Elx">
+    <display-name lang="es">TeleElx</display-name>
+  </channel>
+  <channel id="TDP.TV">
+    <display-name lang="es">Teledeporte</display-name>
+  </channel>
+  <channel id="Taroteame">
+    <display-name lang="es">Taroteame</display-name>
+  </channel>
+  <channel id="SX3.TV">
+    <display-name lang="es">SX3</display-name>
+  </channel>
+  <channel id="Surf Channel">
+    <display-name lang="es">Surf Channel</display-name>
+  </channel>
+  <channel id="Star TVE HD">
+    <display-name lang="es">Star TVE</display-name>
+  </channel>
+  <channel id="SportPublic TV (YouTube)">
+    <display-name lang="es">SportPublic TV (YouTube)</display-name>
+  </channel>
+  <channel id="Sportitalia.it">
+    <display-name lang="es">Sport Italia</display-name>
+  </channel>
+  <channel id="Somos Cine">
+    <display-name lang="es">Somos Cine</display-name>
+  </channel>
+  <channel id="SolMusica.TV">
+    <display-name lang="es">Sol Música</display-name>
+  </channel>
+  <channel id="Sky.Sport.Austria.1.HD.de">
+    <display-name lang="es">DE | Sky Sport Austria 1</display-name>
+  </channel>
+  <channel id="Sky.Sport.4.de">
+    <display-name lang="es">DE | Sky Sport 4</display-name>
+  </channel>
+  <channel id="Sky.Sport.3.de">
+    <display-name lang="es">DE | Sky Sport 3</display-name>
+  </channel>
+  <channel id="Sky.Sport.2.de">
+    <display-name lang="es">DE | Sky Sport 2</display-name>
+  </channel>
+  <channel id="Sky.Sport.10.de">
+    <display-name lang="es">DE | Sky Sport 10</display-name>
+  </channel>
+  <channel id="Sky.Sport.1.de">
+    <display-name lang="es">DE | Sky Sport 1</display-name>
+  </channel>
+  <channel id="Señal Colombia.co">
+    <display-name lang="es">Señal Colombia</display-name>
+  </channel>
+  <channel id="Sangre Fría">
+    <display-name lang="es">Sangre Fría</display-name>
+  </channel>
+  <channel id="San.Marino.RTV.it">
+    <display-name lang="es">San Marino RTV</display-name>
+  </channel>
+  <channel id="RunTime Clásicos">
+    <display-name lang="es">RunTime Clásicos</display-name>
+  </channel>
+  <channel id="Rugby Challenge Spain">
+    <display-name lang="es">Rugby Challenge Spain</display-name>
+  </channel>
+  <channel id="RTVE_Promesa.TV">
+    <display-name lang="es">La promesa (RTVE)</display-name>
+  </channel>
+  <channel id="RTVE_PopUp.TV">
+    <display-name lang="es">Al cielo con ella (RTVE)</display-name>
+  </channel>
+  <channel id="RTVE_Cuentame.TV">
+    <display-name lang="es">Cuéntame (RTVE)</display-name>
+  </channel>
+  <channel id="RTVE_Conciertos_R3.TV">
+    <display-name lang="es">Conciertos Radio 3 (RTVE)</display-name>
+  </channel>
+  <channel id="RTVE_Cocina.TV">
+    <display-name lang="es">Cocina (RTVE)</display-name>
+  </channel>
+  <channel id="RTVE Play">
+    <display-name lang="es">RTVE Play</display-name>
+  </channel>
+  <channel id="RTP.África.pt">
+    <display-name lang="es">RTP África</display-name>
+  </channel>
+  <channel id="RTP.Notícias.HD.pt">
+    <display-name lang="es">RTP Notícias</display-name>
+  </channel>
+  <channel id="RTP.Madeira.pt">
+    <display-name lang="es">RTP Madeira Portugal</display-name>
+  </channel>
+  <channel id="RTP.Açores.pt">
+    <display-name lang="es">RTP Açores Portugal</display-name>
+  </channel>
+  <channel id="RTP.2.HD.pt">
+    <display-name lang="es">RTP 2 Portugal</display-name>
+  </channel>
+  <channel id="RTP.1.HD.pt">
+    <display-name lang="es">RTP 1 Portugal</display-name>
+  </channel>
+  <channel id="RTP Internacional">
+    <display-name lang="es">RTP Internacional</display-name>
+  </channel>
+  <channel id="RTL.102.5.HD.it">
+    <display-name lang="es">RTL 102.5 Italia</display-name>
+  </channel>
+  <channel id="RPP.HD.(RPP.HD).pe">
+    <display-name lang="es">RPP TV (Perú)</display-name>
+  </channel>
+  <channel id="RNE_Radio5.TV">
+    <display-name lang="es">Radio 5</display-name>
+  </channel>
+  <channel id="RNE_Radio4.TV">
+    <display-name lang="es">Ràdio 4</display-name>
+  </channel>
+  <channel id="RNE_Radio3.TV">
+    <display-name lang="es">Radio 3</display-name>
+  </channel>
+  <channel id="RNE.TV">
+    <display-name lang="es">RNE para todos</display-name>
+  </channel>
+  <channel id="RMTV.TV">
+    <display-name lang="es">Real Madrid TV</display-name>
+  </channel>
+  <channel id="Rede.Vida.br">
+    <display-name lang="es">Redevida Brasil</display-name>
+  </channel>
+  <channel id="Rede TV.br">
+    <display-name lang="es">RedeTV! Brasil</display-name>
+  </channel>
+  <channel id="Red Bull TV">
+    <display-name lang="es">Red Bull TV</display-name>
+  </channel>
+  <channel id="RaiNews24.it">
+    <display-name lang="es">Rai News 24 Italia</display-name>
+  </channel>
+  <channel id="Radio.Italia.TV.be">
+    <display-name lang="es">Radio Italia TV</display-name>
+  </channel>
+  <channel id="Radio Televisión Ceuta">
+    <display-name lang="es">RTVCE</display-name>
+  </channel>
+  <channel id="Punt3.TV">
+    <display-name lang="es">Punt 3 Vall Uixó</display-name>
+  </channel>
+  <channel id="PTV Sevilla">
+    <display-name lang="es">PTV Sevilla</display-name>
+  </channel>
+  <channel id="PTV Linares">
+    <display-name lang="es">PTV Linares</display-name>
+  </channel>
+  <channel id="PTV Córdoba">
+    <display-name lang="es">PTV Córdoba</display-name>
+  </channel>
+  <channel id="Pro TV">
+    <display-name lang="es">Pro TV</display-name>
+  </channel>
+  <channel id="Primera Federación (DAZN)">
+    <display-name lang="es">Primera Federación (DAZN)</display-name>
+  </channel>
+  <channel id="Primera Federación">
+    <display-name lang="es">Primera Federación</display-name>
+  </channel>
+  <channel id="Porto.Canal.HD.pt">
+    <display-name lang="es">Porto Canal Portugal</display-name>
+  </channel>
+  <channel id="PopularTV_S.TV">
+    <display-name lang="es">Popular TV Cantabria</display-name>
+  </channel>
+  <channel id="PopularMU.TV">
+    <display-name lang="es">Popular TV Murcia</display-name>
+  </channel>
+  <channel id="Pocoyó">
+    <display-name lang="es">Pocoyó</display-name>
+  </channel>
+  <channel id="plex.tv.Tastemade.plex">
+    <display-name lang="es">Tastemade</display-name>
+  </channel>
+  <channel id="plex.tv.BUZZR.plex">
+    <display-name lang="es">BUZZR TV USA</display-name>
+  </channel>
+  <channel id="Pirineus TV">
+    <display-name lang="es">Pirineus TV</display-name>
+  </channel>
+  <channel id="Peppa Pig">
+    <display-name lang="es">Peppa Pig</display-name>
+  </channel>
+  <channel id="Paramount Network">
+    <display-name lang="es">Paramount Network</display-name>
+  </channel>
+  <channel id="PANAMERICANA.TELEVISION.HD.(Panamericana.HD).pe">
+    <display-name lang="es">Panamericana Perú</display-name>
+  </channel>
+  <channel id="Orange TV Fútbol">
+    <display-name lang="es">Orange TV Fútbol</display-name>
+  </channel>
+  <channel id="Onda Cádiz TV">
+    <display-name lang="es">Onda Cádiz</display-name>
+  </channel>
+  <channel id="Oman.TV.HD.ae">
+    <display-name lang="es">Oman TV</display-name>
+  </channel>
+  <channel id="Olot Televisió">
+    <display-name lang="es">Olot Televisió</display-name>
+  </channel>
+  <channel id="Nós Televisión">
+    <display-name lang="es">Nós Televisión</display-name>
+  </channel>
+  <channel id="Náutica TV">
+    <display-name lang="es">Náutica TV</display-name>
+  </channel>
+  <channel id="Nuestra Tele Internacional">
+    <display-name lang="es">Nuestra Tele Internacional</display-name>
+  </channel>
+  <channel id="NTN24.co">
+    <display-name lang="es">NTN24 América</display-name>
+  </channel>
+  <channel id="Noticias RCN">
+    <display-name lang="es">Noticias RCN</display-name>
+  </channel>
+  <channel id="NHK WORLD">
+    <display-name lang="es">NHK WORLD-JAPAN</display-name>
+  </channel>
+  <channel id="NFL Network (DAZN)">
+    <display-name lang="es">NFL Network (DAZN)</display-name>
+  </channel>
+  <channel id="NBA TV HD.co">
+    <display-name lang="es">NBA TV</display-name>
+  </channel>
+  <channel id="NBA League Pass">
+    <display-name lang="es">NBA League Pass</display-name>
+  </channel>
+  <channel id="Navarra TV 2">
+    <display-name lang="es">Navarra TV 2</display-name>
+  </channel>
+  <channel id="Nautical Channel">
+    <display-name lang="es">Nautical Channel</display-name>
+  </channel>
+  <channel id="NatureTime">
+    <display-name lang="es">NatureTime</display-name>
+  </channel>
+  <channel id="MyZen TV">
+    <display-name lang="es">MyZen TV</display-name>
+  </channel>
+  <channel id="MyPadel TV">
+    <display-name lang="es">MyPadel TV</display-name>
+  </channel>
+  <channel id="Mr Bean Animated">
+    <display-name lang="es">Mr Bean Animated</display-name>
+  </channel>
+  <channel id="Movistar Plus HD">
+    <display-name lang="es">Movistar Plus+</display-name>
+  </channel>
+  <channel id="Motorvision">
+    <display-name lang="es">Motorvision</display-name>
+  </channel>
+  <channel id="MMA TV">
+    <display-name lang="es">MMA TV</display-name>
+  </channel>
+  <channel id="Mitele_Viajes.TV">
+    <display-name lang="es">Viajes (Mediaset Infinity)</display-name>
+  </channel>
+  <channel id="Mitele_Series.TV">
+    <display-name lang="es">Top Series (Mediaset Infinity)</display-name>
+  </channel>
+  <channel id="Mitele_Comedia.TV">
+    <display-name lang="es">Comedia (Mediaset Infinity)</display-name>
+  </channel>
+  <channel id="Mitele_Calle.TV">
+    <display-name lang="es">En la calle (Mediaset Infinity)</display-name>
+  </channel>
+  <channel id="MirameTV.TV">
+    <display-name lang="es">Mírame TV</display-name>
+  </channel>
+  <channel id="Milenio TV.mx">
+    <display-name lang="es">Milenio Mexico</display-name>
+  </channel>
+  <channel id="Mexico Travel TV">
+    <display-name lang="es">Mexico Travel TV</display-name>
+  </channel>
+  <channel id="Mediaset Infinity">
+    <display-name lang="es">Mediaset Infinity</display-name>
+  </channel>
+  <channel id="Medi1.TV">
+    <display-name lang="es">Medi1 TV Marruecos</display-name>
+  </channel>
+  <channel id="mañana">
+    <display-name lang="es">mañana</display-name>
+  </channel>
+  <channel id="MARIAVISIÓN.mx">
+    <display-name lang="es">María Visión España y Mexico</display-name>
+  </channel>
+  <channel id="M6">
+    <display-name lang="es">M6</display-name>
+  </channel>
+  <channel id="M+ Wimbledon">
+    <display-name lang="es">M+ Wimbledon</display-name>
+  </channel>
+  <channel id="M+ Vamos 3">
+    <display-name lang="es">M+ Vamos 3</display-name>
+  </channel>
+  <channel id="M+ Vamos 2">
+    <display-name lang="es">M+ Vamos 2</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 9">
+    <display-name lang="es">M+ Liga de Campeones 9</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 8">
+    <display-name lang="es">M+ Liga de Campeones 8</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 7">
+    <display-name lang="es">M+ Liga de Campeones 7</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 6">
+    <display-name lang="es">M+ Liga de Campeones 6</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 5">
+    <display-name lang="es">M+ Liga de Campeones 5</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 4">
+    <display-name lang="es">M+ Liga de Campeones 4</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 3">
+    <display-name lang="es">M+ Liga de Campeones 3</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 2">
+    <display-name lang="es">M+ Liga de Campeones 2</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 13">
+    <display-name lang="es">M+ Liga de Campeones 13</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 12">
+    <display-name lang="es">M+ Liga de Campeones 12</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 11">
+    <display-name lang="es">M+ Liga de Campeones 11</display-name>
+  </channel>
+  <channel id="M+ Liga de Campeones 10">
+    <display-name lang="es">M+ Liga de Campeones 10</display-name>
+  </channel>
+  <channel id="M+ LaLiga HDR">
+    <display-name lang="es">M+ LaLiga HDR</display-name>
+  </channel>
+  <channel id="M+ LaLiga 4">
+    <display-name lang="es">M+ LaLiga 4</display-name>
+  </channel>
+  <channel id="M+ LaLiga 3">
+    <display-name lang="es">M+ LaLiga 3</display-name>
+  </channel>
+  <channel id="M+ LaLiga 2 HDR">
+    <display-name lang="es">M+ LaLiga 2 HDR</display-name>
+  </channel>
+  <channel id="M+ Golf 2">
+    <display-name lang="es">M+ Golf 2</display-name>
+  </channel>
+  <channel id="M+ Golf">
+    <display-name lang="es">M+ Golf</display-name>
+  </channel>
+  <channel id="M+ Deportes 6">
+    <display-name lang="es">M+ Deportes 6</display-name>
+  </channel>
+  <channel id="M+ Deportes 5">
+    <display-name lang="es">M+ Deportes 5</display-name>
+  </channel>
+  <channel id="M+ Deportes 4">
+    <display-name lang="es">M+ Deportes 4</display-name>
+  </channel>
+  <channel id="M+ Deportes 3">
+    <display-name lang="es">M+ Deportes 3</display-name>
+  </channel>
+  <channel id="M+ Deportes 2 HD">
+    <display-name lang="es">M+ Deportes 2</display-name>
+  </channel>
+  <channel id="M+ Baloncesto 2">
+    <display-name lang="es">M+ Baloncesto 2</display-name>
+  </channel>
+  <channel id="M+ Baloncesto">
+    <display-name lang="es">M+ Baloncesto</display-name>
+  </channel>
+  <channel id="Love the Planet">
+    <display-name lang="es">Love the Planet</display-name>
+  </channel>
+  <channel id="Los Conciertos de Radio 3">
+    <display-name lang="es">Los Conciertos de Radio 3</display-name>
+  </channel>
+  <channel id="Liga U">
+    <display-name lang="es">Liga U</display-name>
+  </channel>
+  <channel id="LATINA.HD.(Latina.HD).pe">
+    <display-name lang="es">Latina Perú</display-name>
+  </channel>
+  <channel id="LaLiga TV Hypermotion 3">
+    <display-name lang="es">LaLiga TV Hypermotion 3</display-name>
+  </channel>
+  <channel id="LaLiga TV Hypermotion 2">
+    <display-name lang="es">LaLiga TV Hypermotion 2</display-name>
+  </channel>
+  <channel id="LA7.HD.it">
+    <display-name lang="es">La7 Italia</display-name>
+  </channel>
+  <channel id="La2_CAT.TV">
+    <display-name lang="es">La 2 Catalunya</display-name>
+  </channel>
+  <channel id="La2_CAN.TV">
+    <display-name lang="es">La 2 Canarias</display-name>
+  </channel>
+  <channel id="La2.TV">
+    <display-name lang="es">La 2</display-name>
+  </channel>
+  <channel id="La1_CAT.TV">
+    <display-name lang="es">La 1 Catalunya</display-name>
+  </channel>
+  <channel id="La1_CAN.TV">
+    <display-name lang="es">La 1 Canarias</display-name>
+  </channel>
+  <channel id="La1.TV">
+    <display-name lang="es">La 1</display-name>
+  </channel>
+  <channel id="La Revuelta">
+    <display-name lang="es">La Revuelta</display-name>
+  </channel>
+  <channel id="La Promesa">
+    <display-name lang="es">La Promesa</display-name>
+  </channel>
+  <channel id="La 8 Ávila">
+    <display-name lang="es">La 8 Ávila</display-name>
+  </channel>
+  <channel id="La 8 Zamora">
+    <display-name lang="es">La 8 Zamora</display-name>
+  </channel>
+  <channel id="La 8 Valladolid">
+    <display-name lang="es">La 8 Valladolid</display-name>
+  </channel>
+  <channel id="La 8 Soria">
+    <display-name lang="es">La 8 Soria</display-name>
+  </channel>
+  <channel id="La 8 Segovia">
+    <display-name lang="es">La 8 Segovia</display-name>
+  </channel>
+  <channel id="La 8 Salamanca">
+    <display-name lang="es">La 8 Salamanca</display-name>
+  </channel>
+  <channel id="La 8 Palencia">
+    <display-name lang="es">La 8 Palencia</display-name>
+  </channel>
+  <channel id="La 8 León">
+    <display-name lang="es">La 8 León</display-name>
+  </channel>
+  <channel id="La 8 Burgos">
+    <display-name lang="es">La 8 Burgos</display-name>
+  </channel>
+  <channel id="La 8 Bierzo">
+    <display-name lang="es">La 8 Bierzo</display-name>
+  </channel>
+  <channel id="Kidz">
+    <display-name lang="es">Kidz</display-name>
+  </channel>
+  <channel id="InterAlmeria.TV">
+    <display-name lang="es">Interalmería TV</display-name>
+  </channel>
+  <channel id="Inquietos atresplayer">
+    <display-name lang="es">Inquietos atresplayer</display-name>
+  </channel>
+  <channel id="Información TV">
+    <display-name lang="es">Información TV</display-name>
+  </channel>
+  <channel id="India.Today.in">
+    <display-name lang="es">India Today</display-name>
+  </channel>
+  <channel id="Imas.TV">
+    <display-name lang="es">Imás TV</display-name>
+  </channel>
+  <channel id="Iberalia TV">
+    <display-name lang="es">Iberalia TV</display-name>
+  </channel>
+  <channel id="Iberalia pesca">
+    <display-name lang="es">Iberalia pesca</display-name>
+  </channel>
+  <channel id="Iberalia caza">
+    <display-name lang="es">Iberalia caza</display-name>
+  </channel>
+  <channel id="i24 News">
+    <display-name lang="es">i24 News</display-name>
+  </channel>
+  <channel id="Huelva TV">
+    <display-name lang="es">Huelva TV</display-name>
+  </channel>
+  <channel id="Horse TV">
+    <display-name lang="es">Horse TV</display-name>
+  </channel>
+  <channel id="HOLA_Play.TV">
+    <display-name lang="es">¡HOLA! Play</display-name>
+  </channel>
+  <channel id="HBO Max">
+    <display-name lang="es">HBO Max</display-name>
+  </channel>
+  <channel id="Gulli">
+    <display-name lang="es">Gulli</display-name>
+  </channel>
+  <channel id="Gol TV">
+    <display-name lang="es">Replay</display-name>
+  </channel>
+  <channel id="GCM">
+    <display-name lang="es">GCM</display-name>
+  </channel>
+  <channel id="GB News.uk">
+    <display-name lang="es">GB News Reino Unido</display-name>
+  </channel>
+  <channel id="Garage TV">
+    <display-name lang="es">Garage TV</display-name>
+  </channel>
+  <channel id="Gametoon">
+    <display-name lang="es">Gametoon</display-name>
+  </channel>
+  <channel id="Galicia TV">
+    <display-name lang="es">Galicia TV</display-name>
+  </channel>
+  <channel id="Galavisión">
+    <display-name lang="es">Galavisión</display-name>
+  </channel>
+  <channel id="Franceinfo.fr">
+    <display-name lang="es">franceinfo: Francia</display-name>
+  </channel>
+  <channel id="France24.TV">
+    <display-name lang="es">France 24 (francés)</display-name>
+  </channel>
+  <channel id="France.24.English.HD.be">
+    <display-name lang="es">France 24 English</display-name>
+  </channel>
+  <channel id="Fox.News.Channel.ca2">
+    <display-name lang="es">Fox News</display-name>
+  </channel>
+  <channel id="FOX SPORTS 3">
+    <display-name lang="es">FOX SPORTS 3</display-name>
+  </channel>
+  <channel id="FOX SPORTS 2">
+    <display-name lang="es">FOX SPORTS 2</display-name>
+  </channel>
+  <channel id="FOX SPORTS">
+    <display-name lang="es">FOX SPORTS</display-name>
+  </channel>
+  <channel id="FOX Live Now USA">
+    <display-name lang="es">FOX Live Now USA</display-name>
+  </channel>
+  <channel id="FOX Deportes">
+    <display-name lang="es">FOX Deportes</display-name>
+  </channel>
+  <channel id="FORO TV.mx">
+    <display-name lang="es">FORO TV Mexico</display-name>
+  </channel>
+  <channel id="Flooxer">
+    <display-name lang="es">Flooxer</display-name>
+  </channel>
+  <channel id="Fight Time">
+    <display-name lang="es">Fight Time</display-name>
+  </channel>
+  <channel id="FIFA+">
+    <display-name lang="es">FIFA+</display-name>
+  </channel>
+  <channel id="FIBA3x3">
+    <display-name lang="es">FIBA3x3</display-name>
+  </channel>
+  <channel id="FashionTV">
+    <display-name lang="es">FashionTV</display-name>
+  </channel>
+  <channel id="FANPLAY TV">
+    <display-name lang="es">FANPLAY TV</display-name>
+  </channel>
+  <channel id="Extremadura.TV">
+    <display-name lang="es">Canal Extremadura</display-name>
+  </channel>
+  <channel id="Excelsior TV.mx">
+    <display-name lang="es">Excelsior Mexico</display-name>
+  </channel>
+  <channel id="EWTN.TV">
+    <display-name lang="es">EWTN</display-name>
+  </channel>
+  <channel id="Euronews.English.gr">
+    <display-name lang="es">Euronews English</display-name>
+  </channel>
+  <channel id="ETBON_VayaSemanita.TV">
+    <display-name lang="es">Vaya Semanita (ETB On)</display-name>
+  </channel>
+  <channel id="ETBON_Vascos_mundo.TV">
+    <display-name lang="es">Vascos por el mundo (ETB On)</display-name>
+  </channel>
+  <channel id="ETBON_Conquistador.TV">
+    <display-name lang="es">El Conquistador (ETB On)</display-name>
+  </channel>
+  <channel id="etb2ON">
+    <display-name lang="es">ETB2 ON</display-name>
+  </channel>
+  <channel id="etb1ON">
+    <display-name lang="es">ETB1 ON</display-name>
+  </channel>
+  <channel id="EsTuTele.TV">
+    <display-name lang="es">EsTuTele</display-name>
+  </channel>
+  <channel id="ESPN Deportes">
+    <display-name lang="es">ESPN Deportes</display-name>
+  </channel>
+  <channel id="ESPN 4">
+    <display-name lang="es">ESPN 4</display-name>
+  </channel>
+  <channel id="ESPN 3">
+    <display-name lang="es">ESPN 3</display-name>
+  </channel>
+  <channel id="ESPN 2">
+    <display-name lang="es">ESPN 2</display-name>
+  </channel>
+  <channel id="ESPN">
+    <display-name lang="es">ESPN</display-name>
+  </channel>
+  <channel id="ESNE.us">
+    <display-name lang="es">ESNE</display-name>
+  </channel>
+  <channel id="Equipo de investigación">
+    <display-name lang="es">Equipo de investigación</display-name>
+  </channel>
+  <channel id="ElToroTV.TV">
+    <display-name lang="es">El Toro TV</display-name>
+  </channel>
+  <channel id="Elche7.TV">
+    <display-name lang="es">Elche 7 TV</display-name>
+  </channel>
+  <channel id="El Hormiguero">
+    <display-name lang="es">El Hormiguero</display-name>
+  </channel>
+  <channel id="El club de la comedia">
+    <display-name lang="es">El club de la comedia</display-name>
+  </channel>
+  <channel id="El 9 TV">
+    <display-name lang="es">El 9 TV</display-name>
+  </channel>
+  <channel id="E3.TV">
+    <display-name lang="es">Esport 3</display-name>
+  </channel>
+  <channel id="Déjate de Historias TV">
+    <display-name lang="es">Déjate de Historias TV</display-name>
+  </channel>
+  <channel id="DSPORTS Motor">
+    <display-name lang="es">DSPORTS Motor</display-name>
+  </channel>
+  <channel id="DSPORTS Fight">
+    <display-name lang="es">DSPORTS Fight</display-name>
+  </channel>
+  <channel id="DSPORTS 5">
+    <display-name lang="es">DSPORTS 5</display-name>
+  </channel>
+  <channel id="DSPORTS 3">
+    <display-name lang="es">DSPORTS 3</display-name>
+  </channel>
+  <channel id="DSPORTS 2">
+    <display-name lang="es">DSPORTS 2</display-name>
+  </channel>
+  <channel id="DSPORTS">
+    <display-name lang="es">DSPORTS</display-name>
+  </channel>
+  <channel id="DK:.Bloomberg.Originals.be">
+    <display-name lang="es">Bloomberg Originals</display-name>
+  </channel>
+  <channel id="Distrito.TV">
+    <display-name lang="es">Distrito TV</display-name>
+  </channel>
+  <channel id="Disney+">
+    <display-name lang="es">Disney+</display-name>
+  </channel>
+  <channel id="Discovery Turbo">
+    <display-name lang="es">Discovery Turbo</display-name>
+  </channel>
+  <channel id="Digi 24.ro">
+    <display-name lang="es">Digi24 Rumanía</display-name>
+  </channel>
+  <channel id="DiezTV_Ubeda.TV">
+    <display-name lang="es">Diez TV Úbeda</display-name>
+  </channel>
+  <channel id="DiezTV_LasVillas.TV">
+    <display-name lang="es">Diez TV Las Villas</display-name>
+  </channel>
+  <channel id="DiezTV_Andujar.TV">
+    <display-name lang="es">Diez TV Andújar</display-name>
+  </channel>
+  <channel id="Decasa">
+    <display-name lang="es">Decasa</display-name>
+  </channel>
+  <channel id="DE | sport1">
+    <display-name lang="es">DE | sport1</display-name>
+  </channel>
+  <channel id="DE | Sky Sport Top Event">
+    <display-name lang="es">DE | Sky Sport Top Event</display-name>
+  </channel>
+  <channel id="DE | Sky Sport Tennis">
+    <display-name lang="es">DE | Sky Sport Tennis</display-name>
+  </channel>
+  <channel id="DE | Sky Sport Premier League">
+    <display-name lang="es">DE | Sky Sport Premier League</display-name>
+  </channel>
+  <channel id="DE | Sky Sport Golf">
+    <display-name lang="es">DE | Sky Sport Golf</display-name>
+  </channel>
+  <channel id="DE | Sky Sport F1">
+    <display-name lang="es">DE | Sky Sport F1</display-name>
+  </channel>
+  <channel id="DE | Motorvision+">
+    <display-name lang="es">DE | Motorvision+</display-name>
+  </channel>
+  <channel id="DE | More than Sports TV">
+    <display-name lang="es">MoreThanSports TV</display-name>
+  </channel>
+  <channel id="DE | Eurosport 2">
+    <display-name lang="es">DE | Eurosport 2</display-name>
+  </channel>
+  <channel id="DE | Eurosport 1">
+    <display-name lang="es">DE | Eurosport 1</display-name>
+  </channel>
+  <channel id="DBike">
+    <display-name lang="es">DBike</display-name>
+  </channel>
+  <channel id="DAZN MotoGP">
+    <display-name lang="es">DAZN MotoGP</display-name>
+  </channel>
+  <channel id="DAZN LaLiga 2 HD">
+    <display-name lang="es">DAZN LaLiga 2</display-name>
+  </channel>
+  <channel id="DAZN Baloncesto 3">
+    <display-name lang="es">DAZN Baloncesto 3</display-name>
+  </channel>
+  <channel id="DAZN Baloncesto 2">
+    <display-name lang="es">DAZN Baloncesto 2</display-name>
+  </channel>
+  <channel id="DAZN Baloncesto">
+    <display-name lang="es">DAZN Baloncesto</display-name>
+  </channel>
+  <channel id="DAZN 4 HD">
+    <display-name lang="es">DAZN 4</display-name>
+  </channel>
+  <channel id="DAZN 3 HD">
+    <display-name lang="es">DAZN 3</display-name>
+  </channel>
+  <channel id="Current.Time.HD.be">
+    <display-name lang="es">Current Time TV</display-name>
+  </channel>
+  <channel id="Cubavisión Internacional HD">
+    <display-name lang="es">Cubavisión Internacional</display-name>
+  </channel>
+  <channel id="Cubavision.TV">
+    <display-name lang="es">Cubavisión TV Cuba</display-name>
+  </channel>
+  <channel id="CRONICA TV.ar">
+    <display-name lang="es">Crónica TV Argentina</display-name>
+  </channel>
+  <channel id="Condavision.TV">
+    <display-name lang="es">Condavisión</display-name>
+  </channel>
+  <channel id="Cocina">
+    <display-name lang="es">Cocina</display-name>
+  </channel>
+  <channel id="CNNInt.TV">
+    <display-name lang="es">CNN Internacional</display-name>
+  </channel>
+  <channel id="CNN.Portugal.HD.pt">
+    <display-name lang="es">CNN Portugal</display-name>
+  </channel>
+  <channel id="CNEWS.fr">
+    <display-name lang="es">CNEWS Francia</display-name>
+  </channel>
+  <channel id="Classica HD">
+    <display-name lang="es">Classica</display-name>
+  </channel>
+  <channel id="Clan.TV">
+    <display-name lang="es">Clan</display-name>
+  </channel>
+  <channel id="Cheddar.us2">
+    <display-name lang="es">Cheddar USA</display-name>
+  </channel>
+  <channel id="Channel.NewsAsia.hk">
+    <display-name lang="es">Channel NewsAsia</display-name>
+  </channel>
+  <channel id="CGTN.TV">
+    <display-name lang="es">CGTN China</display-name>
+  </channel>
+  <channel id="CGTN Documentary">
+    <display-name lang="es">CGTN Documentary China</display-name>
+  </channel>
+  <channel id="CeutaTV.orange">
+    <display-name lang="es">Ceuta Play TV</display-name>
+  </channel>
+  <channel id="Cazavisión">
+    <display-name lang="es">Cazavisión</display-name>
+  </channel>
+  <channel id="Caza y Pesca HD">
+    <display-name lang="es">Caza y Pesca</display-name>
+  </channel>
+  <channel id="Caracol TV">
+    <display-name lang="es">Caracol TV</display-name>
+  </channel>
+  <channel id="CanalCosta">
+    <display-name lang="es">CanalCosta</display-name>
+  </channel>
+  <channel id="Canal4_Tenerife.TV">
+    <display-name lang="es">Canal 4 Tenerife</display-name>
+  </channel>
+  <channel id="Canal.Unicanal.sv">
+    <display-name lang="es">Unicanal Paraguay</display-name>
+  </channel>
+  <channel id="Canal.Telefuturo.sv">
+    <display-name lang="es">Telefuturo Paraguay</display-name>
+  </channel>
+  <channel id="Canal.Teleamazonas.sv">
+    <display-name lang="es">TeleAmazonas Ecuador</display-name>
+  </channel>
+  <channel id="Canal.Enlace.(TBN).cr">
+    <display-name lang="es">Enlace TV Costa Rica</display-name>
+  </channel>
+  <channel id="Canal.América.TeVé.sv">
+    <display-name lang="es">America TeVe USA</display-name>
+  </channel>
+  <channel id="Canal.America.TV.(Argentina).ar">
+    <display-name lang="es">América TV Argentina</display-name>
+  </channel>
+  <channel id="Canal TRO.co">
+    <display-name lang="es">Canal TRO Colombia</display-name>
+  </channel>
+  <channel id="Canal RED">
+    <display-name lang="es">Canal Red</display-name>
+  </channel>
+  <channel id="Canal Parlamento">
+    <display-name lang="es">Canal Parlamento</display-name>
+  </channel>
+  <channel id="Canal Once.mx">
+    <display-name lang="es">Canal Once Mexico</display-name>
+  </channel>
+  <channel id="Canal Málaga">
+    <display-name lang="es">Canal Málaga</display-name>
+  </channel>
+  <channel id="Canal Extremadura SAT">
+    <display-name lang="es">Canal Extremadura SAT</display-name>
+  </channel>
+  <channel id="Canal de las Estrellas">
+    <display-name lang="es">Canal de las Estrellas</display-name>
+  </channel>
+  <channel id="Canal Blau">
+    <display-name lang="es">Canal Blau</display-name>
+  </channel>
+  <channel id="Canal 26.ar">
+    <display-name lang="es">Canal 26 (Argentina)</display-name>
+  </channel>
+  <channel id="C33.TV">
+    <display-name lang="es">33</display-name>
+  </channel>
+  <channel id="BTV.TV">
+    <display-name lang="es">betevé</display-name>
+  </channel>
+  <channel id="BonDiaTV_CAT.TV">
+    <display-name lang="es">Bon Dia TV</display-name>
+  </channel>
+  <channel id="Bloomberg Television.us">
+    <display-name lang="es">Bloomberg USA</display-name>
+  </channel>
+  <channel id="BFM.TV.fr">
+    <display-name lang="es">BFM TV Francia</display-name>
+  </channel>
+  <channel id="Betis TV">
+    <display-name lang="es">Betis TV</display-name>
+  </channel>
+  <channel id="beIN SPORTS XTRA ñ">
+    <display-name lang="es">beIN SPORTS XTRA ñ</display-name>
+  </channel>
+  <channel id="beIN SPORTS en español">
+    <display-name lang="es">beIN SPORTS en español</display-name>
+  </channel>
+  <channel id="BBC Top Gear">
+    <display-name lang="es">BBC Top Gear</display-name>
+  </channel>
+  <channel id="BBC Earth">
+    <display-name lang="es">BBC Earth</display-name>
+  </channel>
+  <channel id="ATV Andorra Televisión">
+    <display-name lang="es">ATV Andorra</display-name>
+  </channel>
+  <channel id="Atlántico TV">
+    <display-name lang="es">Atlántico Televisión</display-name>
+  </channel>
+  <channel id="Arirang TV HD">
+    <display-name lang="es">Arirang TV</display-name>
+  </channel>
+  <channel id="AragonTV_INT.TV">
+    <display-name lang="es">Aragón TV INT</display-name>
+  </channel>
+  <channel id="Aquí no hay quién viva">
+    <display-name lang="es">Aquí no hay quién viva</display-name>
+  </channel>
+  <channel id="Anime Visión Classics">
+    <display-name lang="es">Anime Visión Classics</display-name>
+  </channel>
+  <channel id="Anime Visión">
+    <display-name lang="es">Anime Visión</display-name>
+  </channel>
+  <channel id="AMC+ Connect">
+    <display-name lang="es">AMC+ Connect</display-name>
+  </channel>
+  <channel id="AMC Selekt TV">
+    <display-name lang="es">SELEKT</display-name>
+  </channel>
+  <channel id="Altoaragón Televisión">
+    <display-name lang="es">Altoaragón Televisión</display-name>
+  </channel>
+  <channel id="Alacanti.TV">
+    <display-name lang="es">Alacantí TV</display-name>
+  </channel>
+  <channel id="Al cielo con ella">
+    <display-name lang="es">Al cielo con ella</display-name>
+  </channel>
+  <channel id="AGROTENDENCIA.ve">
+    <display-name lang="es">Agrotendencia</display-name>
+  </channel>
+  <channel id="Africanews.gh">
+    <display-name lang="es">AfricaNews</display-name>
+  </channel>
+  <channel id="ADN NOTICIAS.mx">
+    <display-name lang="es">ADN Noticias Mexico</display-name>
+  </channel>
+  <channel id="A24.ar">
+    <display-name lang="es">A24 Argentina</display-name>
+  </channel>
+  <channel id="9LaLoma.TV">
+    <display-name lang="es">9 la Loma TV</display-name>
+  </channel>
+  <channel id="8M.TV">
+    <display-name lang="es">La 8 Mediterráneo</display-name>
+  </channel>
+  <channel id="7TV_Andalucía.TV">
+    <display-name lang="es">7TV Andalucía</display-name>
+  </channel>
+  <channel id="7Rioja.TV">
+    <display-name lang="es">7 La Rioja</display-name>
+  </channel>
+  <channel id="7 Región de Murcia">
+    <display-name lang="es">7 Región de Murcia</display-name>
+  </channel>
+  <channel id="643054b1fc3be59477853717-66ccac69fdf9cd3a568ef135">
+    <display-name lang="es">UFC</display-name>
+  </channel>
+  <channel id="5cf0622da00ca1e2f6fac712">
+    <display-name lang="es">EstrellaTV</display-name>
+  </channel>
+  <channel id="4FUN.TV.pl">
+    <display-name lang="es">4FUN TV Polonia</display-name>
+  </channel>
+  <channel id="3ABN.us2">
+    <display-name lang="es">3ABN USA</display-name>
+  </channel>
+  <channel id="24H_CAT.TV">
+    <display-name lang="es">24h Catalunya</display-name>
+  </channel>
+  <channel id="24H_CAN.TV">
+    <display-name lang="es">24h Canarias</display-name>
+  </channel>
+  <channel id="13.TV">
+    <display-name lang="es">Trece</display-name>
+  </channel>
+  <channel id="1+1 International">
+    <display-name lang="es">1+1 International</display-name>
+  </channel>
+  <channel id="24 horas Canarias">
+    <display-name lang="es">24 horas Canarias</display-name>
+  </channel>
+  <channel id="24 horas Cataluña">
+    <display-name lang="es">24 horas Cataluña</display-name>
+  </channel>
+  <channel id="324.TV">
+    <display-name lang="es">3CatInfo</display-name>
+  </channel>
+  <channel id="Al Jazeera English HD">
+    <display-name lang="es">Al Jazeera English</display-name>
+  </channel>
+  <channel id="AMC Western">
+    <display-name lang="es">AMC Western</display-name>
+  </channel>
+  <channel id="BBC World News Europe HD">
+    <display-name lang="es">BBC News</display-name>
+  </channel>
+  <channel id="Bloomberg TV Europe">
+    <display-name lang="es">Bloomberg TV Europe</display-name>
+  </channel>
+  <channel id="CGTN Español">
+    <display-name lang="es">CGTN Español</display-name>
+  </channel>
+  <channel id="CNBC Europe HD">
+    <display-name lang="es">CNBC Europe</display-name>
+  </channel>
+  <channel id="ElConfidencial.TV">
+    <display-name lang="es">El Confidencial</display-name>
+  </channel>
+  <channel id="ElPais.TV">
+    <display-name lang="es">El País</display-name>
+  </channel>
+  <channel id="EnergeekFan.TV">
+    <display-name lang="es">EnerGeek Fan</display-name>
+  </channel>
+  <channel id="EnergeekRetro.TV">
+    <display-name lang="es">EnerGeek Retro</display-name>
+  </channel>
+  <channel id="Euronews.TV">
+    <display-name lang="es">Euronews</display-name>
+  </channel>
+  <channel id="France 2">
+    <display-name lang="es">France 2</display-name>
+  </channel>
+  <channel id="France 5">
+    <display-name lang="es">France 5</display-name>
+  </channel>
+  <channel id="France.24.Espanol.fr">
+    <display-name lang="es">France 24 Español</display-name>
+  </channel>
+  <channel id="Negocios.TV">
+    <display-name lang="es">Negocios TV</display-name>
+  </channel>
+  <channel id="OndaCero.TV">
+    <display-name lang="es">Onda Cero</display-name>
+  </channel>
+  <channel id="Sky News International">
+    <display-name lang="es">Sky News International</display-name>
   </channel>
   <channel id="24 Horas">
     <display-name lang="es">24h</display-name>
