@@ -10,14 +10,26 @@ import requests
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
 LOC, CACHE, LCK = threading.local(), {}, threading.Lock()
-FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
+FIJOS = [
+    ("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"),
+    ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
+    ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"),
+    ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"),
+    ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"),
+    ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"),
+    ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/"),
+]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = {"Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil"}
 SUBGEN = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
-R_DIA, R_HORA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
-R_DUR, R_TMP = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I), re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
-R_YR, R_AGE = re.compile(r"\b(19\d{2}|20[0-3]\d)\b"), re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
-R_SC, R_SC2 = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b"), re.compile(r"\b([1-9]\.\d|10\.0)\b")
+R_DIA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I)
+R_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
+R_DUR = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I)
+R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
+R_YR = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
+R_AGE = re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
+R_SC = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b")
+R_SC2 = re.compile(r"\b([1-9]\.\d|10\.0)\b")
 R_GEN = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUBGEN) + r")\b", re.I)
 
 def ses():
@@ -72,7 +84,8 @@ def canales():
     for a in soup.select("a[href]"):
         tx = a.get_text(" ", strip=True)
         if tx.startswith("Programación de "):
-            nm, cl = tx[16:].strip(), norm(tx[16:].strip())
+            nm = tx[16:].strip()
+            cl = norm(nm)
             if not al or cl in al:
                 u, im = urljoin(BASE, a["href"].strip()), a.find("img") or (a.parent.find("img") if a.parent else None)
                 out[u] = {"channel_id": al[cl] if al else nm, "name": nm, "url": u, "logo": urljoin(BASE, im["src"]) if im and im.get("src") else ""}
@@ -97,10 +110,14 @@ def parrilla(c):
         h1, m1, h2, m2 = map(int, mh.groups())
         ini, fin = fch.replace(hour=h1, minute=m1), fch.replace(hour=h2, minute=m2)
         fin = fin + timedelta(days=1) if fin <= ini else fin
+        dur = (fin - ini).total_seconds() / 60
         im = el.find("img")
         ic = urljoin(BASE, im["src"]) if im and im.get("src") else ""
         ic = "" if "/logos/ch/" in ic else ic
         alt = re.sub(r"^Cartel de\s+", "", (im.get("alt") or "").strip(), flags=re.I) if im else ""
+        nt = el.find(["strong", "b", "h3", "h4", "a"])
+        td = re.sub(r"\s+", " ", nt.get_text(" ", strip=True)).strip() if nt else ""
+        td = "" if (not td or R_HORA.search(td) or len(td) > 85) else td
         ut, ok = [], False
         for t in tzs:
             if not ok and R_HORA.search(t):
@@ -117,9 +134,10 @@ def parrilla(c):
                 break
         if not ut:
             continue
-        ut = [alt, ut[0][len(alt):].strip(" :·-")] + ut[1:] if alt and ut[0].startswith(alt) and len(ut[0]) > len(alt) else ut
-        tit, sub, si = (alt or ut[0])[:120], "", []
-        for it in (x for x in ut[1:] if x):
+        tit = (alt or td or ut[0])[:120]
+        ut = [tit, ut[0][len(tit):].strip(" :·-")] + ut[1:] if ut[0].startswith(tit) and len(ut[0]) > len(tit) else ut
+        sub, si = "", []
+        for it in (x for x in ut[1:] if x and x != tit):
             if not sub and R_TMP.search(it):
                 sub = it
             else:
@@ -128,13 +146,14 @@ def parrilla(c):
         mt = f"{sub} {sin}"
         ma, me, mn = R_YR.search(mt), R_AGE.search(mt), R_SC.search(mt)
         yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
-        if not (yr and ag and sc) or gs == ["Ficción"]:
-            af = el.find("a", href=True)
-            hf = af["href"].strip() if af else ""
-            if hf and not hf.startswith("#") and "/programacion-" not in hf:
-                ex = ficha(urljoin(BASE, hf))
-                yr, ag, sc = yr or ex.get("y", ""), ag or ex.get("a", ""), sc or ex.get("s", "")
-                gs = ([g for g in gs if g != "Ficción"] + [g for g in ex["g"] if g not in gs]) if ex.get("g") else gs
+        af = el.find("a", href=True)
+        hf = af["href"].strip() if af else ""
+        if hf and not hf.startswith("#") and "/programacion-" not in hf and (not (yr and ag and sc) or gs == ["Ficción"]):
+            ex = ficha(urljoin(BASE, hf))
+            yr, ag, sc = yr or ex.get("y", ""), ag or ex.get("a", ""), sc or ex.get("s", "")
+            gs = ([g for g in gs if g != "Ficción"] + [g for g in ex["g"] if g not in gs]) if ex.get("g") else gs
+        eg = list(dict.fromkeys(m.capitalize() for m in R_GEN.findall(sin)))[:2]
+        gs = (["Cine"] + eg) if (gs == ["Ficción"] and not sub and dur >= 75) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
         ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
         if tit and (ini, tit) not in vis:
@@ -146,15 +165,17 @@ def parrilla(c):
 def xmltv(res):
     tv, esc = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
     for c, _ in res:
-        if c["channel_id"] not in esc:
-            esc.add(c["channel_id"])
-            ch = ET.SubElement(tv, "channel", {"id": c["channel_id"]})
+        cid = c["channel_id"]
+        if cid not in esc:
+            esc.add(cid)
+            ch = ET.SubElement(tv, "channel", {"id": cid})
             ET.SubElement(ch, "display-name", {"lang": "es"}).text = c["name"]
             if c["logo"]:
                 ET.SubElement(ch, "icon", {"src": c["logo"]})
     for c, ps in res:
+        cid = c["channel_id"]
         for ini, fin, tit, sub, desc, ic, gs, yr, ag, sc in ps:
-            el = ET.SubElement(tv, "programme", {"start": ini.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": fin.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": c["channel_id"]})
+            el = ET.SubElement(tv, "programme", {"start": ini.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": fin.astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": cid})
             ET.SubElement(el, "title", {"lang": "es"}).text = tit
             if sub:
                 ET.SubElement(el, "sub-title", {"lang": "es"}).text = sub
@@ -172,14 +193,14 @@ def xmltv(res):
                 ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = sc
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
-    open("epg.xml", "wb").write(data)
+    with open("epg.xml", "wb") as f:
+        f.write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
 
 def main():
-    cs = canales()
+    cs, res = canales(), []
     print(f"Canales encontrados: {len(cs)}")
-    res = []
     with ThreadPoolExecutor(max_workers=12) as pool:
         for f in as_completed([pool.submit(parrilla, c) for c in cs]):
             try:
