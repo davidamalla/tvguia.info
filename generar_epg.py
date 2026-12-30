@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip, json, re, threading, unicodedata
+import gzip, re, threading, unicodedata
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -12,22 +12,23 @@ TZ = ZoneInfo("Europe/Madrid")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)"}
 _LOCAL = threading.local()
 
-K_TITLE = ("title", "titulo", "name", "nombre", "programTitle", "programa")
-K_START = ("start", "startTime", "start_time", "inicio", "horaInicio", "begin")
-K_END = ("stop", "end", "endTime", "end_time", "fin", "horaFin")
-K_DUR = ("duration", "duracion", "durationMinutes", "minutes")
-K_DESC = ("description", "descripcion", "desc", "synopsis", "sinopsis", "summary")
-K_IMG = ("image", "imagen", "poster", "cover", "thumbnail", "thumb", "img", "icon")
-K_CAT = ("category", "categoria", "genre", "genero", "type", "tipo")
-K_SUB = ("subtitle", "subtitulo", "subTitle", "episodeTitle", "episodio")
-K_YEAR = ("year", "anio", "año", "releaseYear", "release_year")
-K_AGE = ("age", "edad", "ageRating", "ratingAge", "classification", "calificacion")
-K_SCORE = ("rating", "score", "valoracion", "puntuacion", "imdb", "nota")
-
-RE_ESC = re.compile(r'"((?:\\.|[^"\\])*\\"channelId\\"(?:\\.|[^"\\])*)"')
-RE_CH = re.compile(r'\\?"channelId\\?"\s*:\s*\\?"([^"\\]+)\\?"')
-RE_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script>", re.I | re.S)
-RE_DIA = re.compile(r"(manana|fecha=|date=|day=|\d{4}-\d{2}-\d{2}|lunes|martes|miercoles|jueves|viernes|sabado|domingo)", re.I)
+MESES = {
+    "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
+    "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12,
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5,
+    "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9,
+    "octubre": 10, "noviembre": 11, "diciembre": 12,
+}
+CATS = {
+    "Entretenimiento", "Informativo", "Ficción", "Cine",
+    "Deportes", "Música", "Documental", "Infantil",
+}
+RE_DIA_H2 = re.compile(
+    r"(\d{1,2})\s+de\s+([a-záéíóú]+)",
+    re.I,
+)
+RE_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
+RE_TEMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 
 def get_session():
     if not hasattr(_LOCAL, "session"):
@@ -38,119 +39,51 @@ def get_session():
     return _LOCAL.session
 
 def norm_txt(t):
-    s = "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+    s = "".join(
+        c for c in unicodedata.normalize("NFD", t.lower())
+        if unicodedata.category(c) != "Mn"
+    )
     return re.sub(r"\s+", " ", s).strip()
 
 def cargar_alias(ruta="canales.txt"):
     try:
         with open(ruta, encoding="utf-8") as f:
-            pares = [ln.strip().split("=", 1) for ln in f if ln.strip() and not ln.strip().startswith("#")]
+            pares = [
+                ln.strip().split("=", 1)
+                for ln in f
+                if ln.strip() and not ln.strip().startswith("#")
+            ]
         return {norm_txt(p[0]): p[-1].strip() for p in pares}
     except FileNotFoundError:
         return {}
 
 def fmt_xmltv(dt):
-    return (dt.replace(tzinfo=TZ) if dt.tzinfo is None else dt.astimezone(TZ)).strftime("%Y%m%d%H%M%S %z")
+    return dt.astimezone(TZ).strftime("%Y%m%d%H%M%S %z")
 
-def parse_dt(val):
-    if val in (None, ""):
+def fecha_desde_h2(texto, hoy):
+    m = RE_DIA_H2.search(texto)
+    if not m:
         return None
-    if isinstance(val, (int, float)) or str(val).isdigit():
-        n = float(val)
-        return datetime.fromtimestamp(n / 1000 if n > 1e12 else n, tz=TZ)
-    txt = str(val).strip()
-    txt = txt[:-1] + "+00:00" if txt.endswith("Z") else txt
+    dia = int(m.group(1))
+    mes = MESES.get(norm_txt(m.group(2)))
+    if not mes:
+        return None
+    anio = hoy.year
+    if mes < hoy.month - 6:
+        anio += 1
+    elif mes > hoy.month + 6:
+        anio -= 1
     try:
-        dt = datetime.fromisoformat(txt)
-        return dt if dt.tzinfo else dt.replace(tzinfo=TZ)
+        return datetime(anio, mes, dia, tzinfo=TZ)
     except ValueError:
-        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M"):
-            try:
-                return datetime.strptime(txt, fmt).replace(tzinfo=TZ)
-            except ValueError:
-                pass
-    return None
-
-def norm_url(val):
-    if not val or not isinstance(val, str):
-        return ""
-    val = val.strip().replace("\\/", "/")
-    return "https:" + val if val.startswith("//") else (val if val.startswith(("http://", "https://")) else urljoin(BASE_URL, val))
-
-def pick(d, keys):
-    return next((d[k] for k in keys if d.get(k) not in (None, "", [], {})), None)
-
-def extraer_jsons(html_text):
-    objs, dec = [], json.JSONDecoder()
-    for raw in RE_SCRIPT.findall(html_text):
-        if "channelId" not in raw:
-            continue
-        cands = [raw] + [lit.replace('\\"', '"').replace("\\\\", "\\") for lit in RE_ESC.findall(raw)]
-        for txt in cands:
-            i, n = 0, len(txt)
-            while i < n:
-                if txt[i] in "{[":
-                    try:
-                        obj, i = dec.raw_decode(txt, i)
-                        objs.append(obj)
-                        continue
-                    except json.JSONDecodeError:
-                        pass
-                i += 1
-    return objs
-
-def recorrer(nodo, ch_actual, progs):
-    if isinstance(nodo, dict):
-        ch_v = nodo.get("channelId")
-        ch_actual = ch_v.strip() if isinstance(ch_v, str) and ch_v.strip() else ch_actual
-        titulo, ini = pick(nodo, K_TITLE), parse_dt(pick(nodo, K_START))
-        if isinstance(titulo, str) and titulo.strip() and ini:
-            fin = parse_dt(pick(nodo, K_END)) or (ini + timedelta(minutes=30))
-            desc, img, cat = pick(nodo, K_DESC), pick(nodo, K_IMG), pick(nodo, K_CAT)
-            img = pick(img, ("url", "src", "vertical", "horizontal")) if isinstance(img, dict) else img
-            cat = cat[0] if isinstance(cat, list) and cat else cat
-            cat = pick(cat, ("name", "nombre", "label", "title")) if isinstance(cat, dict) else cat
-            sub = pick(nodo, K_SUB)
-            yr_m = re.search(r"\b(19|20)\d{2}\b", str(pick(nodo, K_YEAR) or ""))
-            age = pick(nodo, K_AGE)
-            age = pick(age, ("value", "label", "name")) if isinstance(age, dict) else age
-            sc = pick(nodo, K_SCORE)
-            sc = pick(sc, ("value", "score", "rating")) if isinstance(sc, dict) else sc
-            sc_s = str(sc).strip() if sc not in (None, "") else ""
-            sc_s = f"{sc_s}/10" if sc_s and "/" not in sc_s else sc_s
-            ch_p = ch_v.strip() if isinstance(ch_v, str) and ch_v.strip() else ch_actual
-            progs.append({
-                "channel_id": ch_p, "start": ini, "stop": fin, "title": titulo.strip(),
-                "subtitle": sub.strip() if isinstance(sub, str) else "",
-                "desc": desc.strip() if isinstance(desc, str) else "",
-                "icon": norm_url(img) if isinstance(img, str) else "",
-                "category": str(cat).strip() if cat else "",
-                "year": yr_m.group(0) if yr_m else "",
-                "age": str(age).strip() if age not in (None, "") else "",
-                "score": sc_s,
-            })
-        for v in nodo.values():
-            if isinstance(v, (dict, list)):
-                ch_actual = recorrer(v, ch_actual, progs)
-    elif isinstance(nodo, list):
-        for it in nodo:
-            if isinstance(it, (dict, list)):
-                ch_actual = recorrer(it, ch_actual, progs)
-    return ch_actual
-
-def urls_dias(html_text, url_base):
-    soup, base, extras = BeautifulSoup(html_text, "lxml"), url_base.rstrip("/"), []
-    for a in soup.select("a[href]"):
-        dest = urljoin(url_base, a["href"].strip())
-        if dest.rstrip("/") != base and dest.startswith(base) and RE_DIA.search(dest) and dest not in extras:
-            extras.append(dest)
-    return extras[:7]
+        return None
 
 def obtener_canales():
     alias = cargar_alias()
     r = get_session().get(BASE_URL, timeout=25)
     r.raise_for_status()
-    soup, canales, pref = BeautifulSoup(r.text, "lxml"), {}, "Programación de "
+    soup = BeautifulSoup(r.text, "lxml")
+    canales, pref = {}, "Programación de "
     for a in soup.select("a[href]"):
         txt = a.get_text(" ", strip=True)
         if not txt.startswith(pref):
@@ -161,42 +94,92 @@ def obtener_canales():
             continue
         url = urljoin(BASE_URL, a["href"].strip())
         img = a.find("img") or (a.parent.find("img") if a.parent else None)
-        logo = norm_url(img["src"]) if img and img.get("src") else ""
-        canales[url] = {"channel_id": alias[clave] if alias else nombre, "fijado": bool(alias), "name": nombre, "url": url, "logo": logo}
+        logo = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
+        cid = alias[clave] if alias else nombre
+        canales[url] = {
+            "channel_id": cid,
+            "name": nombre,
+            "url": url,
+            "logo": logo,
+        }
     return list(canales.values())
 
 def obtener_parrilla(canal):
-    s = get_session()
-    r = s.get(canal["url"], timeout=20)
+    r = get_session().get(canal["url"], timeout=25)
     r.raise_for_status()
-    htmls = [r.text]
-    for u_dia in urls_dias(r.text, canal["url"]):
-        try:
-            rd = s.get(u_dia, timeout=20)
-            if rd.ok:
-                htmls.append(rd.text)
-        except Exception:
-            pass
-    progs, ch_det = [], None
-    for doc in htmls:
-        for obj in extraer_jsons(doc):
-            ch_det = recorrer(obj, ch_det, progs) or ch_det
-        if not ch_det:
-            m = RE_CH.search(doc)
-            ch_det = m.group(1).strip() if m else None
-    if ch_det and not canal.get("fijado"):
-        canal["channel_id"] = ch_det
-    vistos, limpios = set(), []
-    for p in progs:
-        clave = (p["start"], p["title"])
-        if (not ch_det or not p["channel_id"] or p["channel_id"] == ch_det) and clave not in vistos:
+    soup = BeautifulSoup(r.text, "lxml")
+    hoy = datetime.now(TZ).date()
+    progs, vistos = [], set()
+    fecha_actual = None
+
+    for el in soup.find_all(["h2", "li"]):
+        if el.name == "h2":
+            f = fecha_desde_h2(el.get_text(" ", strip=True), hoy)
+            if f:
+                fecha_actual = f
+            continue
+        if not fecha_actual:
+            continue
+        txt = el.get_text(" ", strip=True)
+        mh = RE_HORA.search(txt)
+        if not mh:
+            continue
+        h1, m1, h2, m2 = map(int, mh.groups())
+        ini = fecha_actual.replace(hour=h1, minute=m1)
+        fin = fecha_actual.replace(hour=h2, minute=m2)
+        if fin <= ini:
+            fin += timedelta(days=1)
+
+        img = el.find("img")
+        icon = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
+        if icon and "/logos/ch/" in icon:
+            icon = ""
+
+        despues = txt[mh.end():].strip()
+        despues = re.sub(
+            r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*",
+            "",
+            despues,
+        ).strip()
+        despues = re.sub(r"^En emisión\s+", "", despues).strip()
+
+        cat = ""
+        for c in CATS:
+            if despues.endswith(c):
+                cat = c
+                despues = despues[: -len(c)].strip(" ·|")
+                break
+
+        sub = ""
+        ms = RE_TEMP.search(despues)
+        if ms:
+            sub = ms.group(1).strip()
+            titulo = despues[: ms.start()].strip()
+            desc = despues[ms.end():].strip(" :·")
+        else:
+            partes = despues.split("  ", 1)
+            titulo = partes[0].strip()
+            desc = partes[1].strip() if len(partes) > 1 else ""
+
+        clave = (ini, titulo)
+        if titulo and clave not in vistos:
             vistos.add(clave)
-            limpios.append(p)
-    limpios.sort(key=lambda x: x["start"])
-    return canal, limpios
+            progs.append({
+                "start": ini,
+                "stop": fin,
+                "title": titulo[:120],
+                "subtitle": sub,
+                "desc": desc,
+                "icon": icon,
+                "category": cat,
+            })
+
+    progs.sort(key=lambda x: x["start"])
+    return canal, progs
 
 def construir_xmltv(resultados):
-    tv, escritos = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
+    tv = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"})
+    escritos = set()
     for canal, _ in resultados:
         cid = canal["channel_id"]
         if cid not in escritos:
@@ -208,20 +191,20 @@ def construir_xmltv(resultados):
     for canal, progs in resultados:
         cid = canal["channel_id"]
         for p in progs:
-            el = ET.SubElement(tv, "programme", {"start": fmt_xmltv(p["start"]), "stop": fmt_xmltv(p["stop"]), "channel": cid})
+            el = ET.SubElement(tv, "programme", {
+                "start": fmt_xmltv(p["start"]),
+                "stop": fmt_xmltv(p["stop"]),
+                "channel": cid,
+            })
             ET.SubElement(el, "title", {"lang": "es"}).text = p["title"]
-            for tag, key in (("sub-title", "subtitle"), ("desc", "desc"), ("category", "category")):
-                if p[key]:
-                    ET.SubElement(el, tag, {"lang": "es"}).text = p[key]
-            if p["year"]:
-                ET.SubElement(el, "date").text = p["year"]
+            if p["subtitle"]:
+                ET.SubElement(el, "sub-title", {"lang": "es"}).text = p["subtitle"]
+            if p["desc"]:
+                ET.SubElement(el, "desc", {"lang": "es"}).text = p["desc"]
+            if p["category"]:
+                ET.SubElement(el, "category", {"lang": "es"}).text = p["category"]
             if p["icon"]:
                 ET.SubElement(el, "icon", {"src": p["icon"]})
-            if p["age"]:
-                ET.SubElement(ET.SubElement(el, "rating"), "value").text = p["age"]
-            if p["score"]:
-
-                ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = p["score"]
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
     with open("epg.xml", "wb") as f:
@@ -234,7 +217,8 @@ def main():
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
     with ThreadPoolExecutor(max_workers=12) as pool:
-        for f in as_completed([pool.submit(obtener_parrilla, c) for c in canales]):
+        futs = [pool.submit(obtener_parrilla, c) for c in canales]
+        for f in as_completed(futs):
             try:
                 resultados.append(f.result())
             except Exception as exc:
@@ -246,3 +230,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
