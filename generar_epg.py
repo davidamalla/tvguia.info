@@ -28,14 +28,17 @@ def ses():
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
 def extraer_meta_pagina(html):
-    if "Superdetective en Hollywood III" in html and not getattr(LOC, "rsc", False):
-        LOC.rsc = True
-        bloques = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html, re.S)
-        unido = "".join(bloques).replace('\\"', '"').replace("\\\\", "\\")
-        pos = [m.start() for m in re.finditer("Superdetective en Hollywood III", unido)]
-        print("RSC_OCCS:", len(pos), pos)
-        for p in pos:
-            print("OCC:", unido[max(0, p - 120): p + 420])
+    if "Superdetective en Hollywood III" in html and not getattr(LOC, "js_ok", False):
+        LOC.js_ok = True
+        chunks = [u for u in dict.fromkeys(re.findall(r"/_next/static/chunks/[a-zA-Z0-9_./-]+\.js", html)) if not any(x in u for x in ("fd9d1056", "2117-", "main-app", "layout-", "not-found"))]
+        for ch in chunks[:15]:
+            try:
+                js = ses().get(urljoin(BASE, ch), timeout=10).text
+                hits = re.findall(r'["`\'](/api/[^"`\'\s]{2,90}|[^"`\'\s]*\?[^"`\'\s]*(?:id|prog|event|epg)[^"`\'\s]{0,60})["`\']', js, re.I)
+                if hits:
+                    print("CHUNK_API:", ch, sorted(set(hits))[:10])
+            except Exception:
+                pass
     return {}
 
 def canales():
