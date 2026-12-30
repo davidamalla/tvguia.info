@@ -32,9 +32,10 @@ def extraer_meta_pagina(html):
         LOC.rsc = True
         bloques = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html, re.S)
         unido = "".join(bloques).replace('\\"', '"').replace("\\\\", "\\")
-        i = unido.find("Superdetective en Hollywood III")
-        if i != -1:
-            print("RSC_ANTES:", unido[max(0, i - 900): i - 90])
+        pos = [m.start() for m in re.finditer("Superdetective en Hollywood III", unido)]
+        print("RSC_OCCS:", len(pos), pos)
+        for p in pos:
+            print("OCC:", unido[max(0, p - 120): p + 420])
     return {}
 
 def canales():
