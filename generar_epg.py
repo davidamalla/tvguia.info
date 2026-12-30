@@ -16,6 +16,23 @@ HEADERS = {
 }
 _LOCAL = threading.local()
 
+URLS_FIJAS = [
+    ("TPA Asturias", "/programacion-tpa-asturias/"),
+    ("TVG2", "/programacion-tvg2/"),
+    ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"),
+    ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
+    ("M+ Cero", "/programacion-m-cero/"),
+    ("Movistar Plus+ HD", "/programacion-movistar-plus/"),
+    ("SyFy HD", "/programacion-syfy/"),
+    ("SELEKT", "/programacion-selekt/"),
+    ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"),
+    ("ES3200001F1", "/programacion-bbc-earth/"),
+    ("ESBC3900004ED", "/programacion-pocoyo/"),
+    ("El Confidencial.es", "/programacion-el-confidencial/"),
+    ("Canal Parlamento.es", "/programacion-canal-parlamento/"),
+    ("Factoría de Ficción", "/programacion-fdf/"),
+]
+
 MESES = {
     "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
     "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12,
@@ -56,14 +73,10 @@ def fmt_xmltv(dt):
     return dt.astimezone(TZ).strftime("%Y%m%d%H%M%S %z")
 
 def fecha_desde_h2(texto, hoy):
-    m = RE_DIA_H2.search(texto)
+    m = RE_DIA_H2.search(texto) or RE_DIA_CORTO.search(texto)
     if not m:
-        mc = RE_DIA_CORTO.search(texto)
-        if not mc:
-            return None
-        dia, mes = int(mc.group(1)), MESES.get(norm_txt(mc.group(2)))
-    else:
-        dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
+        return None
+    dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
     if not mes:
         return None
     anio = hoy.year + (1 if mes < hoy.month - 6 else (-1 if mes > hoy.month + 6 else 0))
@@ -90,6 +103,16 @@ def obtener_canales():
         logo = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
         canales[url] = {"channel_id": alias[clave] if alias else nombre, "name": nombre, "url": url, "logo": logo}
     return list(canales.values())
+
+def fusionar_fijos(canales):
+    por_id = {c["channel_id"]: c for c in canales}
+    for cid, ruta in URLS_FIJAS:
+        url = urljoin(BASE_URL, ruta)
+        if cid not in por_id:
+            por_id[cid] = {"channel_id": cid, "name": cid, "url": url, "logo": ""}
+        else:
+            por_id[cid]["url"] = url
+    return list(por_id.values())
 
 def obtener_parrilla(canal):
     r = get_session().get(canal["url"], params={"_ts": int(time.time())}, timeout=25)
@@ -165,7 +188,7 @@ def construir_xmltv(resultados):
         gz.write(data)
 
 def main():
-    canales = obtener_canales()
+    canales = fusionar_fijos(obtener_canales())
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
     with ThreadPoolExecutor(max_workers=12) as pool:
@@ -182,4 +205,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
