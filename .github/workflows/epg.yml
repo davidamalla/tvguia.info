@@ -37,8 +37,6 @@ jobs:
       - name: Guardar copia previa para ultimas 24h
         run: "[ -f epg.xml.gz ] && cp epg.xml.gz epg_prev.xml.gz || true"
       - name: Generar epg.xml y epg.xml.gz
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python generar_epg.py
       - name: Limpiar canales.txt temporal
         run: rm -f canales.txt
