@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip, re, threading, time, unicodedata
+import gzip, os, re, threading, time, unicodedata
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -8,14 +8,33 @@ from bs4 import BeautifulSoup
 import requests
 
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
+TMDB_BASE = "https://themoviedb.org"
+TMDB_KEY = os.getenv("TMDB_API_KEY", "").strip()
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
-LOC, CACHE, LCK = threading.local(), {}, threading.Lock()
-FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
+LOC, CACHE, CACHE_TMDB, LCK = threading.local(), {}, {}, threading.Lock()
+FIJOS = [
+    ("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"),
+    ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
+    ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"),
+    ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"),
+    ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"),
+    ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"),
+    ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/"),
+]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = ("Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil")
 SUB = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
 CIRC = {"+7": "⑦", "+12": "⑫", "+13": "⑬", "+16": "⑯", "+18": "⑱", "TP": "ⓉⓅ"}
-CAMPOS = [("País", "pai", r"country|countries|pais|paises|nacionalidad", 80), ("Dirección", "dir", r"director|directors|direccion", 150), ("Reparto", "rep", r"cast|reparto|actors|actores|starring", 260), ("Guion", "gui", r"writer|writers|screenplay|screenwriter|guion|guionista|guionistas", 180), ("Música", "mus", r"music|composer|composers|soundtrack|musica", 180), ("Producción", "pro", r"producer|producers|produccion|productor|productores", 180), ("Productora", "pda", r"productionCompany|production_company|productionCompanies|studio|studios|productora|productoras", 180)]
+CAMPOS = [
+    ("País", "pai", r"country|countries|pais|paises|nacionalidad", 80),
+    ("Presenta", "pre", r"presenter|presenters|host|hosts|presenta|presentador|presentadora", 150),
+    ("Dirección", "dir", r"director|directors|direccion", 150),
+    ("Reparto", "rep", r"cast|reparto|actors|actores|starring", 260),
+    ("Guion", "gui", r"guion", 180),
+    ("Música", "mus", r"musica", 180),
+    ("Producción", "pro", r"produccion", 180),
+    ("Productora", "pda", r"productora", 180),
+]
 R_DIA, R_HR = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 R_TMP, R_G = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 
@@ -30,6 +49,41 @@ norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("N
 def _limpiar(m):
     return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", (m.group(1) or m.group(2) or "").replace('"', ""))).strip(" ,") if m else ""
 
+def extra_tmdb(tit, year=""):
+    if not TMDB_KEY:
+        return {}
+    k = (norm(tit), year)
+    with LCK:
+        if k in CACHE_TMDB:
+            return CACHE_TMDB[k]
+    out = {}
+    try:
+        for tipo in ("movie", "tv"):
+            params = {"api_key": TMDB_KEY, "query": tit, "language": "es-ES"}
+            if year:
+                params["year" if tipo == "movie" else "first_air_date_year"] = year
+            r = ses().get(f"{TMDB_BASE}/search/{tipo}", params=params, timeout=8)
+            res = r.json().get("results", []) if r.ok else []
+            if not res:
+                continue
+            mid = res[0]["id"]
+            det = ses().get(f"{TMDB_BASE}/{tipo}/{mid}", params={"api_key": TMDB_KEY, "language": "es-ES", "append_to_response": "credits"}, timeout=8).json()
+            crew = det.get("credits", {}).get("crew", [])
+            uniq = lambda xs: ", ".join(dict.fromkeys(x for x in xs if x))
+            out = {
+                "pre": uniq(x.get("name") for x in crew if x.get("job") == "Host"),
+                "gui": uniq(x.get("name") for x in crew if x.get("job") in ("Screenplay", "Writer", "Story")),
+                "mus": uniq(x.get("name") for x in crew if x.get("job") in ("Original Music Composer", "Music")),
+                "pro": uniq(x.get("name") for x in crew if x.get("job") == "Producer"),
+                "pda": uniq(x.get("name") for x in det.get("production_companies", [])),
+            }
+            break
+    except Exception:
+        pass
+    with LCK:
+        CACHE_TMDB[k] = out
+    return out
+
 def buscar_meta(tit):
     k = norm(tit)
     with LCK:
@@ -40,8 +94,6 @@ def buscar_meta(tit):
         r = ses().get(f"{BASE}/api/epg/search", params={"q": tit}, timeout=8)
         if r.ok and r.text.strip().startswith(("{", "[")):
             t = r.text
-            if k == "superdetective en hollywood":
-                print("CLAVES_API:", sorted(set(re.findall(r'"([a-zA-Z0-9_áéíóúñ]+)"\s*:', t))))
             my = re.search(r'"(?:year|anio|año|releaseYear|release_year)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
             ma = re.search(r'"(?:age|ageRating|age_rating|calificacion|edad|certification|mpaa)"\s*:\s*"?(\+?\s*(?:0|7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
             ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb|imdbRating|vote_average|voteAverage|stars|rate)"\s*:\s*"?(\d(?:\.\d{1,2})?|10(?:\.0)?)"?', t, re.I)
@@ -52,6 +104,9 @@ def buscar_meta(tit):
             d = {"y": my.group(1) if my else "", "a": ag, "s": sc, "g": gs}
             for _, cv, pat, mx in CAMPOS:
                 d[cv] = _limpiar(re.search(rf'"(?:{pat})"\s*:\s*(?:"([^"]{{2,{mx}}})"|\[([^\]]{{2,{mx}}})\])', t, re.I))
+            for cv, val in extra_tmdb(tit, d["y"]).items():
+                if val and not d.get(cv):
+                    d[cv] = val
     except Exception:
         pass
     with LCK:
@@ -148,7 +203,8 @@ def main():
                 ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = sc
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
-    open("epg.xml", "wb").write(data)
+    with open("epg.xml", "wb") as f:
+        f.write(data)
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
     print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
