@@ -40,6 +40,8 @@ def buscar_meta(tit):
         r = ses().get(f"{BASE}/api/epg/search", params={"q": tit}, timeout=8)
         if r.ok and r.text.strip().startswith(("{", "[")):
             t = r.text
+            if k == "superdetective en hollywood":
+                print("CLAVES_API:", sorted(set(re.findall(r'"([a-zA-Z0-9_áéíóúñ]+)"\s*:', t))))
             my = re.search(r'"(?:year|anio|año|releaseYear|release_year)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
             ma = re.search(r'"(?:age|ageRating|age_rating|calificacion|edad|certification|mpaa)"\s*:\s*"?(\+?\s*(?:0|7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
             ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion|imdb|imdbRating|vote_average|voteAverage|stars|rate)"\s*:\s*"?(\d(?:\.\d{1,2})?|10(?:\.0)?)"?', t, re.I)
