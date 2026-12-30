@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip, re, threading, unicodedata
+import gzip, re, threading, time, unicodedata
 from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -9,7 +9,11 @@ import requests
 
 BASE_URL = "https://tvguia.info"
 TZ = ZoneInfo("Europe/Madrid")
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)"}
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+}
 _LOCAL = threading.local()
 
 MESES = {
@@ -23,10 +27,7 @@ CATS = {
     "Entretenimiento", "Informativo", "Ficción", "Cine",
     "Deportes", "Música", "Documental", "Infantil",
 }
-RE_DIA_H2 = re.compile(
-    r"(\d{1,2})\s+de\s+([a-záéíóú]+)",
-    re.I,
-)
+RE_DIA_H2 = re.compile(r"(\d{1,2})\s+de\s+([a-záéíóú]+)", re.I)
 RE_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 RE_TEMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 
@@ -39,20 +40,13 @@ def get_session():
     return _LOCAL.session
 
 def norm_txt(t):
-    s = "".join(
-        c for c in unicodedata.normalize("NFD", t.lower())
-        if unicodedata.category(c) != "Mn"
-    )
+    s = "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", s).strip()
 
 def cargar_alias(ruta="canales.txt"):
     try:
         with open(ruta, encoding="utf-8") as f:
-            pares = [
-                ln.strip().split("=", 1)
-                for ln in f
-                if ln.strip() and not ln.strip().startswith("#")
-            ]
+            pares = [ln.strip().split("=", 1) for ln in f if ln.strip() and not ln.strip().startswith("#")]
         return {norm_txt(p[0]): p[-1].strip() for p in pares}
     except FileNotFoundError:
         return {}
@@ -64,15 +58,10 @@ def fecha_desde_h2(texto, hoy):
     m = RE_DIA_H2.search(texto)
     if not m:
         return None
-    dia = int(m.group(1))
-    mes = MESES.get(norm_txt(m.group(2)))
+    dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
     if not mes:
         return None
-    anio = hoy.year
-    if mes < hoy.month - 6:
-        anio += 1
-    elif mes > hoy.month + 6:
-        anio -= 1
+    anio = hoy.year + (1 if mes < hoy.month - 6 else (-1 if mes > hoy.month + 6 else 0))
     try:
         return datetime(anio, mes, dia, tzinfo=TZ)
     except ValueError:
@@ -80,10 +69,9 @@ def fecha_desde_h2(texto, hoy):
 
 def obtener_canales():
     alias = cargar_alias()
-    r = get_session().get(BASE_URL, timeout=25)
+    r = get_session().get(BASE_URL, params={"_ts": int(time.time())}, timeout=25)
     r.raise_for_status()
-    soup = BeautifulSoup(r.text, "lxml")
-    canales, pref = {}, "Programación de "
+    soup, canales, pref = BeautifulSoup(r.text, "lxml"), {}, "Programación de "
     for a in soup.select("a[href]"):
         txt = a.get_text(" ", strip=True)
         if not txt.startswith(pref):
@@ -95,28 +83,19 @@ def obtener_canales():
         url = urljoin(BASE_URL, a["href"].strip())
         img = a.find("img") or (a.parent.find("img") if a.parent else None)
         logo = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
-        cid = alias[clave] if alias else nombre
-        canales[url] = {
-            "channel_id": cid,
-            "name": nombre,
-            "url": url,
-            "logo": logo,
-        }
+        canales[url] = {"channel_id": alias[clave] if alias else nombre, "name": nombre, "url": url, "logo": logo}
     return list(canales.values())
 
 def obtener_parrilla(canal):
-    r = get_session().get(canal["url"], timeout=25)
+    r = get_session().get(canal["url"], params={"_ts": int(time.time())}, timeout=25)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "lxml")
     hoy = datetime.now(TZ).date()
-    progs, vistos = [], set()
-    fecha_actual = None
+    progs, vistos, fecha_actual = [], set(), None
 
     for el in soup.find_all(["h2", "li"]):
         if el.name == "h2":
-            f = fecha_desde_h2(el.get_text(" ", strip=True), hoy)
-            if f:
-                fecha_actual = f
+            fecha_actual = fecha_desde_h2(el.get_text(" ", strip=True), hoy) or fecha_actual
             continue
         if not fecha_actual:
             continue
@@ -132,54 +111,30 @@ def obtener_parrilla(canal):
 
         img = el.find("img")
         icon = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
-        if icon and "/logos/ch/" in icon:
-            icon = ""
+        icon = "" if "/logos/ch/" in icon else icon
 
-        despues = txt[mh.end():].strip()
-        despues = re.sub(
-            r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*",
-            "",
-            despues,
-        ).strip()
+        despues = re.sub(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", "", txt[mh.end():].strip())
         despues = re.sub(r"^En emisión\s+", "", despues).strip()
+        cat = next((c for c in CATS if despues.endswith(c)), "")
+        despues = despues[: -len(cat)].strip(" ·|") if cat else despues
 
-        cat = ""
-        for c in CATS:
-            if despues.endswith(c):
-                cat = c
-                despues = despues[: -len(c)].strip(" ·|")
-                break
-
-        sub = ""
         ms = RE_TEMP.search(despues)
         if ms:
-            sub = ms.group(1).strip()
-            titulo = despues[: ms.start()].strip()
-            desc = despues[ms.end():].strip(" :·")
+            titulo, sub, desc = despues[: ms.start()].strip(), ms.group(1).strip(), despues[ms.end():].strip(" :·")
         else:
             partes = despues.split("  ", 1)
-            titulo = partes[0].strip()
-            desc = partes[1].strip() if len(partes) > 1 else ""
+            titulo, sub, desc = partes[0].strip(), "", (partes[1].strip() if len(partes) > 1 else "")
 
         clave = (ini, titulo)
         if titulo and clave not in vistos:
             vistos.add(clave)
-            progs.append({
-                "start": ini,
-                "stop": fin,
-                "title": titulo[:120],
-                "subtitle": sub,
-                "desc": desc,
-                "icon": icon,
-                "category": cat,
-            })
+            progs.append({"start": ini, "stop": fin, "title": titulo[:120], "subtitle": sub, "desc": desc, "icon": icon, "category": cat})
 
     progs.sort(key=lambda x: x["start"])
     return canal, progs
 
 def construir_xmltv(resultados):
-    tv = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"})
-    escritos = set()
+    tv, escritos = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
     for canal, _ in resultados:
         cid = canal["channel_id"]
         if cid not in escritos:
@@ -191,18 +146,11 @@ def construir_xmltv(resultados):
     for canal, progs in resultados:
         cid = canal["channel_id"]
         for p in progs:
-            el = ET.SubElement(tv, "programme", {
-                "start": fmt_xmltv(p["start"]),
-                "stop": fmt_xmltv(p["stop"]),
-                "channel": cid,
-            })
+            el = ET.SubElement(tv, "programme", {"start": fmt_xmltv(p["start"]), "stop": fmt_xmltv(p["stop"]), "channel": cid})
             ET.SubElement(el, "title", {"lang": "es"}).text = p["title"]
-            if p["subtitle"]:
-                ET.SubElement(el, "sub-title", {"lang": "es"}).text = p["subtitle"]
-            if p["desc"]:
-                ET.SubElement(el, "desc", {"lang": "es"}).text = p["desc"]
-            if p["category"]:
-                ET.SubElement(el, "category", {"lang": "es"}).text = p["category"]
+            for tag, key in (("sub-title", "subtitle"), ("desc", "desc"), ("category", "category")):
+                if p[key]:
+                    ET.SubElement(el, tag, {"lang": "es"}).text = p[key]
             if p["icon"]:
                 ET.SubElement(el, "icon", {"src": p["icon"]})
     ET.indent(tv, space="  ")
@@ -217,17 +165,14 @@ def main():
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
     with ThreadPoolExecutor(max_workers=12) as pool:
-        futs = [pool.submit(obtener_parrilla, c) for c in canales]
-        for f in as_completed(futs):
+        for f in as_completed([pool.submit(obtener_parrilla, c) for c in canales]):
             try:
                 resultados.append(f.result())
             except Exception as exc:
                 print(f"Error en canal: {exc}")
     resultados.sort(key=lambda x: x[0]["channel_id"].lower())
     construir_xmltv(resultados)
-    total = sum(len(p) for _, p in resultados)
-    print(f"Generado epg.xml y epg.xml.gz con {total} emisiones")
+    print(f"Generado epg.xml y epg.xml.gz con {sum(len(p) for _, p in resultados)} emisiones")
 
 if __name__ == "__main__":
     main()
-
