@@ -20,7 +20,7 @@ R_DUR = re.compile(r"^[·\s]*(?:\d+\s*h(?:\s*\d+\s*min)?|\d+\s*min)\s*", re.I)
 R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 R_YR = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
 R_AG = re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
-R_SC = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b")
+R_SC = re.compile(r"(?:★\s*|\"(?:rating|score|nota)\"\s*:\s*\"?)(\d(?:\.\d)?|10(?:\.0)?)\b", re.I)
 R_G = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 
 def ses():
@@ -80,7 +80,10 @@ def parrilla(c):
         ms = R_TMP.search(sin)
         sub = ms.group(1) if ms else ""
         sin = (sin[:ms.start()] + " " + sin[ms.end():]).strip(" :·-") if ms else sin
-        ma, me, mn = R_YR.search(sin), R_AG.search(sin), R_SC.search(sin)
+        raw = f"{sub} {sin} {el}"
+        ma = R_YR.search(f"{sub} {sin}") or re.search(r'"(?:year|anio|releaseYear)"\s*:\s*"?(19\d{2}|20[0-3]\d)', raw, re.I)
+        me = R_AG.search(raw) or re.search(r'"(?:age|ageRating|calificacion)"\s*:\s*"([^"]+)"', raw, re.I)
+        mn = R_SC.search(raw)
         yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
         eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
