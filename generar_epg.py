@@ -9,11 +9,7 @@ import requests
 
 BASE_URL = "https://tvguia.info"
 TZ = ZoneInfo("Europe/Madrid")
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)",
-    "Cache-Control": "no-cache",
-    "Pragma": "no-cache",
-}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; XMLTV-Builder/1.0)", "Cache-Control": "no-cache", "Pragma": "no-cache"}
 _LOCAL = threading.local()
 
 URLS_FIJAS = [
@@ -40,14 +36,14 @@ MESES = {
     "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9,
     "octubre": 10, "noviembre": 11, "diciembre": 12,
 }
-CATS = {
-    "Entretenimiento", "Informativo", "Ficción", "Cine",
-    "Deportes", "Música", "Documental", "Infantil",
-}
-RE_DIA_H2 = re.compile(r"(\d{1,2})\s+de\s+([a-záéíóú]+)", re.I)
-RE_DIA_CORTO = re.compile(r"\b(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b", re.I)
+CATS = {"Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil"}
+RE_DIA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I)
 RE_HORA = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
-RE_TEMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
+RE_DUR = re.compile(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", re.I)
+RE_TEMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+(?::[^.\n]+)?)?)", re.I)
+RE_ANIO = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
+RE_EDAD = re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
+RE_NOTA = re.compile(r"\b(\d(?:\.\d)?|10(?:\.0)?)\s*/\s*10\b")
 
 def get_session():
     if not hasattr(_LOCAL, "session"):
@@ -58,8 +54,7 @@ def get_session():
     return _LOCAL.session
 
 def norm_txt(t):
-    s = "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
-    return re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
 def cargar_alias(ruta="canales.txt"):
     try:
@@ -69,19 +64,14 @@ def cargar_alias(ruta="canales.txt"):
     except FileNotFoundError:
         return {}
 
-def fmt_xmltv(dt):
-    return dt.astimezone(TZ).strftime("%Y%m%d%H%M%S %z")
-
 def fecha_desde_h2(texto, hoy):
-    m = RE_DIA_H2.search(texto) or RE_DIA_CORTO.search(texto)
-    if not m:
-        return None
-    dia, mes = int(m.group(1)), MESES.get(norm_txt(m.group(2)))
+    m = RE_DIA.search(texto)
+    mes = MESES.get(norm_txt(m.group(2))) if m else None
     if not mes:
         return None
     anio = hoy.year + (1 if mes < hoy.month - 6 else (-1 if mes > hoy.month + 6 else 0))
     try:
-        return datetime(anio, mes, dia, tzinfo=TZ)
+        return datetime(anio, mes, int(m.group(1)), tzinfo=TZ)
     except ValueError:
         return None
 
@@ -102,61 +92,65 @@ def obtener_canales():
         img = a.find("img") or (a.parent.find("img") if a.parent else None)
         logo = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
         canales[url] = {"channel_id": alias[clave] if alias else nombre, "name": nombre, "url": url, "logo": logo}
-    return list(canales.values())
-
-def fusionar_fijos(canales):
-    por_id = {c["channel_id"]: c for c in canales}
+    por_id = {c["channel_id"]: c for c in canales.values()}
     for cid, ruta in URLS_FIJAS:
-        url = urljoin(BASE_URL, ruta)
-        if cid not in por_id:
-            por_id[cid] = {"channel_id": cid, "name": cid, "url": url, "logo": ""}
-        else:
-            por_id[cid]["url"] = url
+        por_id[cid] = {**por_id.get(cid, {"channel_id": cid, "name": cid, "logo": ""}), "url": urljoin(BASE_URL, ruta)}
     return list(por_id.values())
 
 def obtener_parrilla(canal):
     r = get_session().get(canal["url"], params={"_ts": int(time.time())}, timeout=25)
     r.raise_for_status()
-    soup = BeautifulSoup(r.text, "lxml")
-    hoy = datetime.now(TZ).date()
+    soup, hoy = BeautifulSoup(r.text, "lxml"), datetime.now(TZ).date()
     progs, vistos = [], set()
-    fecha_actual = datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
-
+    fecha = datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
     for el in soup.find_all(["h2", "h3", "li", "article"]):
         if el.name in ("h2", "h3"):
-            fecha_actual = fecha_desde_h2(el.get_text(" ", strip=True), hoy) or fecha_actual
+            fecha = fecha_desde_h2(el.get_text(" ", strip=True), hoy) or fecha
             continue
-        txt = el.get_text(" ", strip=True)
-        mh = RE_HORA.search(txt)
+        trozos = [t for t in (re.sub(r"\s+", " ", s).strip() for s in el.stripped_strings) if t and t not in ("·", "|", "En emisión", "Plato fuerte")]
+        mh = RE_HORA.search(" ".join(trozos))
         if not mh:
             continue
         h1, m1, h2, m2 = map(int, mh.groups())
-        ini = fecha_actual.replace(hour=h1, minute=m1)
-        fin = fecha_actual.replace(hour=h2, minute=m2)
-        if fin <= ini:
-            fin += timedelta(days=1)
-
+        ini, fin = fecha.replace(hour=h1, minute=m1), fecha.replace(hour=h2, minute=m2)
+        fin = fin + timedelta(days=1) if fin <= ini else fin
         img = el.find("img")
         icon = urljoin(BASE_URL, img["src"]) if img and img.get("src") else ""
         icon = "" if "/logos/ch/" in icon else icon
-
-        despues = re.sub(r"^[·\s]*\d+\s*h(?:\s*\d+\s*min)?\s*|^[·\s]*\d+\s*min\s*", "", txt[mh.end():].strip())
-        despues = re.sub(r"^En emisión\s+", "", despues).strip()
-        cat = next((c for c in CATS if despues.endswith(c)), "")
-        despues = despues[: -len(cat)].strip(" ·|") if cat else despues
-
-        ms = RE_TEMP.search(despues)
-        if ms:
-            titulo, sub, desc = despues[: ms.start()].strip(), ms.group(1).strip(), despues[ms.end():].strip(" :·")
-        else:
-            partes = despues.split("  ", 1)
-            titulo, sub, desc = partes[0].strip(), "", (partes[1].strip() if len(partes) > 1 else "")
-
-        clave = (ini, titulo)
-        if titulo and clave not in vistos:
-            vistos.add(clave)
-            progs.append({"start": ini, "stop": fin, "title": titulo[:120], "subtitle": sub, "desc": desc, "icon": icon, "category": cat})
-
+        utiles, paso = [], False
+        for t in trozos:
+            if not paso:
+                if RE_HORA.search(t):
+                    paso = True
+                    resto = RE_DUR.sub("", RE_HORA.split(t)[-1].strip()).strip()
+                    if resto:
+                        utiles.append(resto)
+            elif not RE_DUR.fullmatch(t):
+                utiles.append(t)
+        generos = []
+        while utiles and (utiles[-1] in CATS or ("," in utiles[-1] and len(utiles[-1]) <= 36 and not utiles[-1].endswith("."))):
+            for g in reversed([x.strip() for x in utiles.pop().split(",") if x.strip()]):
+                if g not in generos:
+                    generos.insert(0, g)
+        if not utiles:
+            continue
+        titulo, sub, sin_items = utiles[0][:120], "", []
+        for it in utiles[1:]:
+            if not sub and RE_TEMP.search(it):
+                sub = it
+            else:
+                sin_items.append(it)
+        sinopsis = " ".join(sin_items).strip()
+        meta = f"{sub} {sinopsis}"
+        m_a, m_e, m_n = RE_ANIO.search(meta), RE_EDAD.search(meta), RE_NOTA.search(meta)
+        anio = m_a.group(1) if m_a else ""
+        edad = re.sub(r"\s+", "", m_e.group(1)).upper() if m_e else ""
+        nota = f"{m_n.group(1)}/10" if m_n else ""
+        g_txt = ", ".join(generos)
+        lineas = ([f"Genre(s): {g_txt}", g_txt] if g_txt else []) + [x for x in (anio, edad, nota, sinopsis) if x]
+        if titulo and (ini, titulo) not in vistos:
+            vistos.add((ini, titulo))
+            progs.append({"start": ini, "stop": fin, "title": titulo, "subtitle": sub, "desc": "\n".join(lineas), "icon": icon, "categories": generos, "year": anio, "age": edad, "score": nota})
     progs.sort(key=lambda x: x["start"])
     return canal, progs
 
@@ -173,13 +167,21 @@ def construir_xmltv(resultados):
     for canal, progs in resultados:
         cid = canal["channel_id"]
         for p in progs:
-            el = ET.SubElement(tv, "programme", {"start": fmt_xmltv(p["start"]), "stop": fmt_xmltv(p["stop"]), "channel": cid})
+            el = ET.SubElement(tv, "programme", {"start": p["start"].astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "stop": p["stop"].astimezone(TZ).strftime("%Y%m%d%H%M%S %z"), "channel": cid})
             ET.SubElement(el, "title", {"lang": "es"}).text = p["title"]
-            for tag, key in (("sub-title", "subtitle"), ("desc", "desc"), ("category", "category")):
+            for tag, key in (("sub-title", "subtitle"), ("desc", "desc")):
                 if p[key]:
                     ET.SubElement(el, tag, {"lang": "es"}).text = p[key]
+            for cat in p["categories"]:
+                ET.SubElement(el, "category", {"lang": "es"}).text = cat
+            if p["year"]:
+                ET.SubElement(el, "date").text = p["year"]
             if p["icon"]:
                 ET.SubElement(el, "icon", {"src": p["icon"]})
+            if p["age"]:
+                ET.SubElement(ET.SubElement(el, "rating"), "value").text = p["age"]
+            if p["score"]:
+                ET.SubElement(ET.SubElement(el, "star-rating"), "value").text = p["score"]
     ET.indent(tv, space="  ")
     data = ET.tostring(tv, encoding="utf-8", xml_declaration=True)
     with open("epg.xml", "wb") as f:
@@ -188,7 +190,7 @@ def construir_xmltv(resultados):
         gz.write(data)
 
 def main():
-    canales = fusionar_fijos(obtener_canales())
+    canales = obtener_canales()
     print(f"Canales encontrados: {len(canales)}")
     resultados = []
     with ThreadPoolExecutor(max_workers=12) as pool:
