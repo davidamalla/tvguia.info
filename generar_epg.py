@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 import gzip, re, threading, time, unicodedata
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
@@ -9,15 +9,13 @@ import requests
 
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
-LOC = threading.local()
+LOC, CACHE, LCK = threading.local(), {}, threading.Lock()
 FIJOS = [("TPA Asturias", "/programacion-tpa-asturias/"), ("TVG2", "/programacion-tvg2/"), ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"), ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"), ("M+ Cero", "/programacion-m-cero/"), ("Movistar Plus+ HD", "/programacion-movistar-plus/"), ("SyFy HD", "/programacion-syfy/"), ("SELEKT", "/programacion-selekt/"), ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"), ("ES3200001F1", "/programacion-bbc-earth/"), ("ESBC3900004ED", "/programacion-pocoyo/"), ("El Confidencial.es", "/programacion-el-confidencial/"), ("Canal Parlamento.es", "/programacion-canal-parlamento/"), ("Factoría de Ficción", "/programacion-fdf/")]
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12, "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 CATS = ("Entretenimiento", "Informativo", "Ficción", "Cine", "Deportes", "Música", "Documental", "Infantil")
 SUB = ("Drama", "Comedia", "Thriller", "Suspense", "Acción", "Aventuras", "Romance", "Romántico", "Terror", "Ciencia ficción", "Fantasía", "Policíaco", "Crimen", "Misterio", "Histórico", "Bélico", "Western", "Animación", "Biografía", "Documental")
 R_DIA, R_HR = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I), re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
-R_DUR, R_TMP = re.compile(r"^[·\s]*(?:\d+\s*h(?:\s*\d+\s*min)?|\d+\s*min)\s*", re.I), re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
-R_YR, R_AG = re.compile(r"\b(19\d{2}|20[0-3]\d)\b"), re.compile(r"(?<!\d)(\+\s*(?:7|12|13|16|18)|TP|NR\s*(?:7|12|13|16|18))\b", re.I)
-R_SC, R_G = re.compile(r"(?:★\s*|\"(?:rating|score|nota)\"\s*:\s*\"?)(\d(?:\.\d)?|10(?:\.0)?)\b", re.I), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
+R_TMP, R_G = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I), re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 
 def ses():
     if not hasattr(LOC, "s"):
@@ -27,19 +25,26 @@ def ses():
 
 norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")).strip()
 
-def extraer_meta_pagina(html):
-    if "Superdetective en Hollywood III" in html and not getattr(LOC, "js_ok", False):
-        LOC.js_ok = True
-        chunks = dict.fromkeys(re.findall(r"/_next/static/chunks/[a-zA-Z0-9_./%\[\]-]+\.js", html))
-        for ch in chunks:
-            try:
-                js = ses().get(urljoin(BASE, ch), timeout=10).text
-                i = js.find("Reparto")
-                if i != -1:
-                    print("MODAL_JS:", ch.split("/")[-1], js[max(0, i - 450): i + 120])
-            except Exception:
-                pass
-    return {}
+def buscar_meta(tit):
+    k = norm(tit)
+    with LCK:
+        if k in CACHE:
+            return CACHE[k]
+    d = {}
+    try:
+        r = ses().get(f"{BASE}/api/epg/search", params={"q": tit}, timeout=8)
+        if r.ok and r.text.strip().startswith(("{", "[")):
+            t = r.text
+            my = re.search(r'"(?:year|anio|año|releaseYear)"\s*:\s*"?(19\d{2}|20[0-3]\d)', t, re.I)
+            ma = re.search(r'"(?:age|ageRating|calificacion|edad)"\s*:\s*"?(\+\s*(?:7|12|13|16|18)|TP|NR\s*\d+)', t, re.I)
+            ms = re.search(r'"(?:rating|score|nota|valoracion|puntuacion)"\s*:\s*"?(\d(?:\.\d)?|10(?:\.0)?)\b', t, re.I)
+            gs = list(dict.fromkeys(g.capitalize() for g in R_G.findall(t)))[:3]
+            d = {"y": my.group(1) if my else "", "a": re.sub(r"\s+", "", ma.group(1)).upper() if ma else "", "s": f"{ms.group(1)}/10" if ms else "", "g": gs}
+    except Exception:
+        pass
+    with LCK:
+        CACHE[k] = d
+    return d
 
 def canales():
     try:
@@ -58,47 +63,41 @@ def canales():
     return list(pid.values())
 
 def parrilla(c):
-    html = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text
-    extraer_meta_pagina(html)
-    soup, hoy = BeautifulSoup(html, "lxml"), datetime.now(TZ).date()
+    soup, hoy = BeautifulSoup(ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text, "lxml"), datetime.now(TZ).date()
     progs, vis, fch = [], set(), datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
-    for el in soup.find_all(["h2", "h3", "li", "article"]):
+    for el in soup.find_all(["h2", "h3", "li"]):
         if el.name in ("h2", "h3"):
             m = R_DIA.search(el.get_text(" ", strip=True))
             ms = MES.get(norm(m.group(2))) if m else None
             if ms:
                 fch = datetime(hoy.year + (1 if ms < hoy.month - 6 else (-1 if ms > hoy.month + 6 else 0)), ms, int(m.group(1)), tzinfo=TZ)
             continue
-        full = " ".join(t for t in (re.sub(r"\s+", " ", s).strip() for s in el.stripped_strings) if t and t not in ("·", "|", "En emisión", "Plato fuerte"))
-        mh = R_HR.search(full)
+        mh = R_HR.search(el.get_text(" ", strip=True))
         if not mh:
             continue
         h1, m1, h2, m2 = map(int, mh.groups())
         ini, fin = fch.replace(hour=h1, minute=m1), fch.replace(hour=h2, minute=m2)
         fin = fin + timedelta(days=1) if fin <= ini else fin
-        resto = R_DUR.sub("", full[mh.end():].strip()).strip(" ·|")
-        gs = []
-        for k in sorted(CATS, key=len, reverse=True):
-            if resto == k or resto.endswith(f" {k}"):
-                resto, gs = resto[:-len(k)].strip(" ·|"), [k]
-                break
-        if not resto:
-            continue
         im = el.find("img")
         ic = "" if not (im and im.get("src")) or "/logos/ch/" in im["src"] else urljoin(BASE, im["src"])
-        alt = re.sub(r"^Cartel de\s+", "", (im.get("alt") or "").strip(), flags=re.I) if im else ""
-        tit = (alt if alt and len(alt) <= 90 else resto.split(". ", 1)[0])[:90]
-        sin = resto[len(tit):].strip(" :·-") if resto.lower().startswith(tit.lower()) else resto
+        pt = el.select_one("p.font-semibold")
+        tit = (pt.get_text(" ", strip=True) if pt else "")[:100]
+        if not tit:
+            continue
+        ps = el.select_one("p.line-clamp-2")
+        sin = ps.get_text(" ", strip=True) if ps else ""
+        sp = el.find("span", string=lambda s: s and s.strip() in CATS)
+        gs = [sp.get_text(strip=True)] if sp else []
         ms = R_TMP.search(sin)
         sub = ms.group(1) if ms else ""
         sin = (sin[:ms.start()] + " " + sin[ms.end():]).strip(" :·-") if ms else sin
-        ma, me, mn = R_YR.search(f"{sub} {sin}"), R_AG.search(f"{sub} {sin} {el}"), R_SC.search(f"{sub} {sin} {el}")
-        yr, ag, sc = (ma.group(1) if ma else ""), (re.sub(r"\s+", "", me.group(1)).upper() if me else ""), (f"{mn.group(1)}/10" if mn else "")
-        eg = list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
-        gs = (["Cine"] + eg) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
+        ex = buscar_meta(tit) if (not sub and (fin - ini).total_seconds() >= 4500) else {}
+        yr, ag, sc = ex.get("y", ""), ex.get("a", ""), ex.get("s", "")
+        eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
+        gs = (["Cine"] + [g for g in eg if g != "Cine"]) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
         gt = ", ".join(gs)
         ln = ([f"Genre(s): {gt}", gt] if gt else []) + [x for x in (yr, ag, sc, sin) if x]
-        if tit and (ini, tit) not in vis:
+        if (ini, tit) not in vis:
             vis.add((ini, tit))
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
     return c, sorted(progs, key=lambda x: x[0])
