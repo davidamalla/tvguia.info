@@ -30,17 +30,12 @@ norm = lambda t: re.sub(r"\s+", " ", "".join(c for c in unicodedata.normalize("N
 def extraer_meta_pagina(html):
     if "Superdetective en Hollywood III" in html and not getattr(LOC, "rsc", False):
         LOC.rsc = True
-        bloques = re.findall(r"self\.__next_f\.push\(\[1,\"(.*?)\"\]\)", html, re.S)
+        bloques = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', html, re.S)
         unido = "".join(bloques).replace('\\"', '"').replace("\\\\", "\\")
         i = unido.find("Superdetective en Hollywood III")
-        print("RSC_POS:", i, "| TOTAL_RSC:", len(unido))
         if i != -1:
-            print("RSC_MUESTRA:", unido[max(0, i - 100): i + 700])
-        else:
-            j = html.find("Superdetective en Hollywood III")
-            print("HTML_MUESTRA:", html[max(0, j - 100): j + 700])
+            print("RSC_RESTO:", unido[i + 650: i + 2450])
     return {}
-
 
 def canales():
     try:
