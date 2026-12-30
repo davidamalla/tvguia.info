@@ -8,8 +8,8 @@ from bs4 import BeautifulSoup
 import requests
 
 BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
-SPARQL_URL = "https://wikidata.org"
-WD_API = "https://wikidata.org"
+SPARQL_URL = "https://" + "query.wikidata.org" + "/sparql"
+WD_API = "https://" + "www.wikidata.org" + "/w/api.php"
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
 WD_HDR = {"User-Agent": "tvguia-xmltv/1.0 (https://github.com)"}
 LOC, CACHE, CACHE_WD, LCK, WD_SEM = threading.local(), {}, {}, threading.Lock(), threading.Semaphore(2)
