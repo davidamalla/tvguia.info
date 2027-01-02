@@ -1,34 +1,44 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
-import gzip, re, threading, time, unicodedata
-from urllib.parse import urljoin
+import gzip
+import re
+import threading
+import time
+import unicodedata
+from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 import requests
 
-BASE, TZ = "https://tvguia.info", ZoneInfo("Europe/Madrid")
+BASE = "https://tvguia.info"
+TZ = ZoneInfo("Europe/Madrid")
 SPARQL_URL = "https://" + "query.wikidata.org" + "/sparql"
 WD_API = "https://" + "www.wikidata.org" + "/w/api.php"
 HDR = {"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache", "Pragma": "no-cache"}
 WD_HDR = {"User-Agent": "tvguia-xmltv/1.0 (https://github.com)"}
-LOC, CACHE, CACHE_WD, LCK, WD_SEM = threading.local(), {}, {}, threading.Lock(), threading.Semaphore(2)
-FIJOS = [
-    ("TPA Asturias", "/programacion-tpa-asturias/"),
-    ("TVG2", "/programacion-tvg2/"),
-    ("Punt 3 Vall Uixó", "/programacion-punt-3-vall-uixo/"),
-    ("Canal Terres Ebre", "/programacion-canal-terres-de-l-ebre/"),
-    ("M+ Cero", "/programacion-m-cero/"),
-    ("Movistar Plus+ HD", "/programacion-movistar-plus/"),
-    ("SyFy HD", "/programacion-syfy/"),
-    ("SELEKT", "/programacion-selekt/"),
-    ("Cine Español (Rakuten TV)", "/programacion-cine-espanol-rakuten-tv/"),
-    ("ES3200001F1", "/programacion-bbc-earth/"),
-    ("ESBC3900004ED", "/programacion-pocoyo/"),
-    ("El Confidencial.es", "/programacion-el-confidencial/"),
-    ("Canal Parlamento.es", "/programacion-canal-parlamento/"),
-    ("Factoría de Ficción", "/programacion-fdf/"),
-]
+LOC = threading.local()
+CACHE = {}
+CACHE_WD = {}
+LCK = threading.Lock()
+WD_SEM = threading.Semaphore(2)
+
+EXCLUIR_SLUGS = {
+    "autonomicas",
+    "movistar",
+    "tdt",
+    "tv-manana",
+    "tv-lunes",
+    "tv-martes",
+    "tv-miercoles",
+    "tv-jueves",
+    "tv-viernes",
+    "tv-sabado",
+    "tv-domingo",
+}
+
+NOMBRES_CUSTOM = {}
+
 MES = {
     "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
     "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12,
@@ -56,6 +66,7 @@ R_DIA = re.compile(r"(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)", re.I)
 R_HR = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 R_G = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
+R_SLUG = re.compile(r"^/programacion-([^/]+)/?$")
 
 
 def ses():
@@ -65,19 +76,19 @@ def ses():
     return LOC.s
 
 
-norm = lambda t: re.sub(
-    r"\s+",
-    " ",
-    "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn"),
-).strip()
+def norm(t):
+    return re.sub(
+        r"\s+",
+        " ",
+        "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn"),
+    ).strip()
 
 
 def _limpiar(m):
-    return (
-        re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", (m.group(1) or m.group(2) or "").replace('"', ""))).strip(" ,")
-        if m
-        else ""
-    )
+    if not m:
+        return ""
+    txt = (m.group(1) or m.group(2) or "").replace('"', "")
+    return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", txt)).strip(" ,")
 
 
 def extra_wikidata(tit, year=""):
@@ -117,7 +128,8 @@ def extra_wikidata(tit, year=""):
                 )
                 if r.ok:
                     for b in r.json().get("results", {}).get("bindings", []):
-                        cv, vals = b["prop"]["value"], [x.strip() for x in b["vals"]["value"].split("|") if x.strip()]
+                        cv = b["prop"]["value"]
+                        vals = [x.strip() for x in b["vals"]["value"].split("|") if x.strip()]
                         if vals:
                             out[cv] = ", ".join(dict.fromkeys(vals))[:180]
     except Exception:
@@ -170,50 +182,47 @@ def buscar_meta(tit):
 
 
 def canales():
-    try:
-        with open("canales.txt", encoding="utf-8") as f:
-            al = {
-                norm(p[0]): p[-1].strip()
-                for p in (
-                    x.strip().split("=", 1)
-                    for x in f
-                    if x.strip() and not x.startswith("#") and "=" in x
-                )
-            }
-    except FileNotFoundError:
-        return []
-    if not al:
-        return []
     soup = BeautifulSoup(ses().get(BASE, params={"_ts": int(time.time())}, timeout=25).text, "lxml")
-    pid = {}
+    encontrados = {}
     for a in soup.select("a[href]"):
+        href_abs = urljoin(BASE, a["href"].strip())
+        path = urlparse(href_abs).path
+        m = R_SLUG.match(path)
+        if not m:
+            continue
+        slug = m.group(1).strip().lower()
+        if slug in EXCLUIR_SLUGS:
+            continue
         tx = a.get_text(" ", strip=True)
-        if tx.startswith("Programación de "):
-            clave = norm(tx[16:])
-            if clave in al:
-                cid = al[clave]
-                im = a.find("img") or (a.parent.find("img") if a.parent else None)
-                pid[cid] = {
-                    "channel_id": cid,
-                    "name": tx[16:].strip(),
-                    "url": urljoin(BASE, a["href"].strip()),
-                    "logo": urljoin(BASE, im["src"]) if im and im.get("src") else "",
-                }
-    for nombre_fijo, rt in FIJOS:
-        clave = norm(nombre_fijo)
-        if clave in al:
-            cid = al[clave]
-            pid[cid] = {
-                **pid.get(cid, {"channel_id": cid, "name": nombre_fijo, "logo": ""}),
-                "url": urljoin(BASE, rt),
+        nombre_web = tx[16:].strip() if tx.startswith("Programación de ") else tx
+        if nombre_web.startswith("Programación "):
+            nombre_web = nombre_web[13:].strip()
+        cid, nombre_cfg = NOMBRES_CUSTOM.get(slug, (slug, nombre_web or slug))
+        im = a.find("img") or (a.parent.find("img") if a.parent else None)
+        logo = urljoin(BASE, im["src"]) if im and im.get("src") else ""
+        if slug not in encontrados:
+            encontrados[slug] = {
+                "channel_id": cid,
+                "name": nombre_cfg or slug,
+                "url": f"{BASE}/programacion-{slug}/",
+                "logo": logo,
             }
-    return list(pid.values())
+        elif not encontrados[slug]["logo"] and logo:
+            encontrados[slug]["logo"] = logo
+    return [encontrados[k] for k in sorted(encontrados)]
 
 
 def parrilla(c):
-    soup = BeautifulSoup(ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25).text, "lxml")
+    try:
+        resp = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25)
+        if not resp.ok:
+            return c, []
+    except Exception:
+        return c, []
+    soup = BeautifulSoup(resp.text, "lxml")
     hoy = datetime.now(TZ).date()
-    progs, vis, fch = [], set(), datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
+    progs, vis = [], set()
+    fch = datetime(hoy.year, hoy.month, hoy.day, tzinfo=TZ)
     for el in soup.find_all(["h2", "h3", "li"]):
         if el.name in ("h2", "h3"):
             m = R_DIA.search(el.get_text(" ", strip=True))
@@ -248,6 +257,7 @@ def parrilla(c):
         yr, ag, sc = ex.get("y", ""), ex.get("a", ""), ex.get("s", "")
         eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (
+        gs = (
             (["Cine"] + [g for g in eg if g != "Cine"])
             if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500)
             else (eg if (gs == ["Ficción"] and eg) else gs)
@@ -265,7 +275,8 @@ def main():
     cs = canales()
     with ThreadPoolExecutor(max_workers=12) as pool:
         res = [f.result() for f in as_completed([pool.submit(parrilla, c) for c in cs])]
-    tv, esc = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"}), set()
+    tv = ET.Element("tv", {"generator-info-name": "tvguia-xmltv"})
+    esc = set()
     for c, _ in sorted(res, key=lambda x: x[0]["channel_id"].lower()):
         if c["channel_id"] not in esc:
             esc.add(c["channel_id"])
