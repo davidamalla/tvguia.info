@@ -73,6 +73,24 @@ R_CH_PAIR = re.compile(
 )
 R_CHID = re.compile(r'\\*"channel_?[iI]d\\*"\s*:\s*\\*"([^"\\]+)\\*"')
 
+def ses():
+    if not hasattr(LOC, "s"):
+        LOC.s = requests.Session()
+        LOC.s.headers.update(HDR)
+    return LOC.s
+
+def norm(t):
+    return re.sub(
+        r"\s+",
+        " ",
+        "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn"),
+    ).strip()
+
+def _limpiar(m):
+    if not m:
+        return ""
+    txt = (m.group(1) or m.group(2) or "").replace('"', "")
+    return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", txt)).strip(" ,")
 
 def extraer_channel_info(html_texto: str, slug: str) -> tuple[str, str]:
     pares = [(m.start(), m.group(1).strip(), m.group(2).strip()) for m in R_CH_PAIR.finditer(html_texto)]
@@ -85,18 +103,6 @@ def extraer_channel_info(html_texto: str, slug: str) -> tuple[str, str]:
         return cid, tit
     m = R_CHID.search(html_texto)
     return (m.group(1).strip(), "") if m and m.group(1).strip() else ("", "")
-
-
-def extraer_channel_id(html_texto: str, slug: str) -> str:
-    for m_slug in re.finditer(re.escape(slug), html_texto, re.I):
-        inicio = max(0, m_slug.start() - 400)
-        fin = min(len(html_texto), m_slug.end() + 400)
-        cerca = R_CHID.search(html_texto[inicio:fin])
-        if cerca and cerca.group(1).strip():
-            return cerca.group(1).strip()
-    m = R_CHID.search(html_texto)
-    return m.group(1).strip() if m and m.group(1).strip() else ""
-
 
 def extra_wikidata(tit, year=""):
     k = (norm(tit), year)
@@ -145,7 +151,6 @@ def extra_wikidata(tit, year=""):
         CACHE_WD[k] = out
     return out
 
-
 def buscar_meta(tit):
     k = norm(tit)
     with LCK:
@@ -187,7 +192,6 @@ def buscar_meta(tit):
         CACHE[k] = d
     return d
 
-
 def canales():
     soup = BeautifulSoup(ses().get(BASE, params={"_ts": int(time.time())}, timeout=25).text, "lxml")
     encontrados = {}
@@ -220,7 +224,6 @@ def canales():
             encontrados[slug]["logo"] = logo
     return [encontrados[k] for k in sorted(encontrados)]
 
-
 def parrilla(c):
     try:
         resp = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25)
@@ -228,14 +231,13 @@ def parrilla(c):
             return c, []
     except Exception:
         return c, []
-        cid_real, tit_real = extraer_channel_info(resp.text, c["slug"])
+    cid_real, tit_real = extraer_channel_info(resp.text, c["slug"])
     if cid_real and c["slug"] not in NOMBRES_CUSTOM:
         c = {
             **c,
             "channel_id": cid_real,
             "name": tit_real or c["name"],
         }
-
     soup = BeautifulSoup(resp.text, "lxml")
     hoy = datetime.now(TZ).date()
     progs, vis = [], set()
@@ -282,7 +284,6 @@ def parrilla(c):
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
     return c, sorted(progs, key=lambda x: x[0])
 
-
 def main():
     cs = canales()
     with ThreadPoolExecutor(max_workers=12) as pool:
@@ -328,7 +329,6 @@ def main():
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
     print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
-
 
 if __name__ == "__main__":
     main()
