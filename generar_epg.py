@@ -67,14 +67,13 @@ R_HR = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 R_G = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 R_SLUG = re.compile(r"^/programacion-([^/]+)/?$")
-
+R_CHID = re.compile(r'\\?"channelId\\?"\s*:\s*\\?"([^"\\]+)\\?"')
 
 def ses():
     if not hasattr(LOC, "s"):
         LOC.s = requests.Session()
         LOC.s.headers.update(HDR)
     return LOC.s
-
 
 def norm(t):
     return re.sub(
@@ -83,13 +82,11 @@ def norm(t):
         "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn"),
     ).strip()
 
-
 def _limpiar(m):
     if not m:
         return ""
     txt = (m.group(1) or m.group(2) or "").replace('"', "")
     return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", txt)).strip(" ,")
-
 
 def extra_wikidata(tit, year=""):
     k = (norm(tit), year)
@@ -138,7 +135,6 @@ def extra_wikidata(tit, year=""):
         CACHE_WD[k] = out
     return out
 
-
 def buscar_meta(tit):
     k = norm(tit)
     with LCK:
@@ -180,7 +176,6 @@ def buscar_meta(tit):
         CACHE[k] = d
     return d
 
-
 def canales():
     soup = BeautifulSoup(ses().get(BASE, params={"_ts": int(time.time())}, timeout=25).text, "lxml")
     encontrados = {}
@@ -203,6 +198,7 @@ def canales():
         logo = urljoin(BASE, im["src"]) if im and im.get("src") else ""
         if slug not in encontrados:
             encontrados[slug] = {
+                "slug": slug,
                 "channel_id": cid,
                 "name": nombre_cfg or slug,
                 "url": f"{BASE}/programacion-{slug}/",
@@ -212,7 +208,6 @@ def canales():
             encontrados[slug]["logo"] = logo
     return [encontrados[k] for k in sorted(encontrados)]
 
-
 def parrilla(c):
     try:
         resp = ses().get(c["url"], params={"_ts": int(time.time())}, timeout=25)
@@ -220,6 +215,9 @@ def parrilla(c):
             return c, []
     except Exception:
         return c, []
+    m_cid = R_CHID.search(resp.text)
+    if m_cid and m_cid.group(1).strip() and c["slug"] not in NOMBRES_CUSTOM:
+        c = {**c, "channel_id": m_cid.group(1).strip()}
     soup = BeautifulSoup(resp.text, "lxml")
     hoy = datetime.now(TZ).date()
     progs, vis = [], set()
@@ -266,7 +264,6 @@ def parrilla(c):
             progs.append((ini, fin, tit, sub, "\n".join(ln), ic, gs, yr, ag, sc))
     return c, sorted(progs, key=lambda x: x[0])
 
-
 def main():
     cs = canales()
     with ThreadPoolExecutor(max_workers=12) as pool:
@@ -312,7 +309,6 @@ def main():
     with gzip.open("epg.xml.gz", "wb", compresslevel=6) as gz:
         gz.write(data)
     print(f"VERSION_NUEVA_OK | Canales: {len(cs)} | Emisiones: {sum(len(p) for _, p in res)}")
-
 
 if __name__ == "__main__":
     main()
