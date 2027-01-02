@@ -256,7 +256,8 @@ def parrilla(c):
         ex = buscar_meta(tit) if (not sub and (fin - ini).total_seconds() >= 4500) else {}
         yr, ag, sc = ex.get("y", ""), ex.get("a", ""), ex.get("s", "")
         eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
-        gs = (
+        gs = (["Cine"] + [g for g in eg if g != "Cine"]) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
+
         gs = (
             (["Cine"] + [g for g in eg if g != "Cine"])
             if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500)
