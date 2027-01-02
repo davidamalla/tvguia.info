@@ -191,16 +191,18 @@ def canales():
         if not m:
             continue
         slug = m.group(1).strip().lower()
+        
         if slug in EXCLUIR_SLUGS:
             continue
-        tx = a.get_text(" ", strip=True)
+                tx = a.get_text(" ", strip=True)
         nombre_web = tx[16:].strip() if tx.startswith("Programación de ") else tx
-                if nombre_web.startswith("Programación "):
+        if nombre_web.startswith("Programación "):
             nombre_web = nombre_web[13:].strip()
         nombre_final = nombre_web or slug
         cid, nombre_cfg = NOMBRES_CUSTOM.get(slug, (nombre_final, nombre_final))
         im = a.find("img") or (a.parent.find("img") if a.parent else None)
         logo = urljoin(BASE, im["src"]) if im and im.get("src") else ""
+        
         if slug not in encontrados:
             encontrados[slug] = {
                 "channel_id": cid,
