@@ -231,13 +231,9 @@ def parrilla(c):
             return c, []
     except Exception:
         return c, []
-    cid_real, tit_real = extraer_channel_info(resp.text, c["slug"])
+        cid_real, _ = extraer_channel_info(resp.text, c["slug"])
     if cid_real and c["slug"] not in NOMBRES_CUSTOM:
-        c = {
-            **c,
-            "channel_id": cid_real,
-            "name": tit_real or c["name"],
-        }
+        c = {**c, "channel_id": cid_real}
     soup = BeautifulSoup(resp.text, "lxml")
     hoy = datetime.now(TZ).date()
     progs, vis = [], set()
