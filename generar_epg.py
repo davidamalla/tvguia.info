@@ -191,10 +191,9 @@ def canales():
         if not m:
             continue
         slug = m.group(1).strip().lower()
-        
         if slug in EXCLUIR_SLUGS:
             continue
-                tx = a.get_text(" ", strip=True)
+        tx = a.get_text(" ", strip=True)
         nombre_web = tx[16:].strip() if tx.startswith("Programación de ") else tx
         if nombre_web.startswith("Programación "):
             nombre_web = nombre_web[13:].strip()
@@ -202,7 +201,6 @@ def canales():
         cid, nombre_cfg = NOMBRES_CUSTOM.get(slug, (nombre_final, nombre_final))
         im = a.find("img") or (a.parent.find("img") if a.parent else None)
         logo = urljoin(BASE, im["src"]) if im and im.get("src") else ""
-        
         if slug not in encontrados:
             encontrados[slug] = {
                 "channel_id": cid,
@@ -260,12 +258,6 @@ def parrilla(c):
         yr, ag, sc = ex.get("y", ""), ex.get("a", ""), ex.get("s", "")
         eg = ex.get("g") or list(dict.fromkeys(m.capitalize() for m in R_G.findall(sin)))[:2]
         gs = (["Cine"] + [g for g in eg if g != "Cine"]) if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500) else (eg if (gs == ["Ficción"] and eg) else gs)
-
-        gs = (
-            (["Cine"] + [g for g in eg if g != "Cine"])
-            if ((not gs or gs == ["Ficción"]) and not sub and (fin - ini).total_seconds() >= 4500)
-            else (eg if (gs == ["Ficción"] and eg) else gs)
-        )
         gt = ", ".join(gs)
         cab = " | ".join(x for x in (gt, yr, CIRC.get(ag, f"({ag})") if ag else "", f"★ {sc}" if sc else "") if x)
         ln = ([cab] if cab else []) + ([sin] if sin else []) + [f".{etq}: {ex[cv]}" for etq, cv, _, _ in CAMPOS if ex.get(cv)]
