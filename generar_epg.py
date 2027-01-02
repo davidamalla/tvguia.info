@@ -67,29 +67,24 @@ R_HR = re.compile(r"(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})")
 R_TMP = re.compile(r"(Temporada\s+\d+(?:,\s*episodio\s+\d+)?)", re.I)
 R_G = re.compile(r"\b(" + "|".join(re.escape(g) for g in SUB) + r")\b", re.I)
 R_SLUG = re.compile(r"^/programacion-([^/]+)/?$")
-R_CHID = re.compile(r'\\*["\']channel_?[iI]d\\*["\']\s*:\s*\\*["\']([^"\'\\]+)\\*["\']')
+R_CH_PAIR = re.compile(
+    r'\\*"channelId\\*"\s*:\s*\\*"([^"\\]+)\\*"'
+    r'\s*,\s*\\*"title\\*"\s*:\s*\\*"([^"\\]+)\\*"'
+)
+R_CHID = re.compile(r'\\*"channel_?[iI]d\\*"\s*:\s*\\*"([^"\\]+)\\*"')
 
 
-def ses():
-    if not hasattr(LOC, "s"):
-        LOC.s = requests.Session()
-        LOC.s.headers.update(HDR)
-    return LOC.s
-
-
-def norm(t):
-    return re.sub(
-        r"\s+",
-        " ",
-        "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn"),
-    ).strip()
-
-
-def _limpiar(m):
-    if not m:
-        return ""
-    txt = (m.group(1) or m.group(2) or "").replace('"', "")
-    return re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", txt)).strip(" ,")
+def extraer_channel_info(html_texto: str, slug: str) -> tuple[str, str]:
+    pares = [(m.start(), m.group(1).strip(), m.group(2).strip()) for m in R_CH_PAIR.finditer(html_texto)]
+    if pares:
+        for m_slug in re.finditer(re.escape(slug), html_texto, re.I):
+            for pos, cid, tit in pares:
+                if abs(pos - m_slug.start()) <= 600 and cid:
+                    return cid, tit
+        _, cid, tit = pares[0]
+        return cid, tit
+    m = R_CHID.search(html_texto)
+    return (m.group(1).strip(), "") if m and m.group(1).strip() else ("", "")
 
 
 def extraer_channel_id(html_texto: str, slug: str) -> str:
@@ -233,9 +228,14 @@ def parrilla(c):
             return c, []
     except Exception:
         return c, []
-    cid_real = extraer_channel_id(resp.text, c["slug"])
+        cid_real, tit_real = extraer_channel_info(resp.text, c["slug"])
     if cid_real and c["slug"] not in NOMBRES_CUSTOM:
-        c = {**c, "channel_id": cid_real}
+        c = {
+            **c,
+            "channel_id": cid_real,
+            "name": tit_real or c["name"],
+        }
+
     soup = BeautifulSoup(resp.text, "lxml")
     hoy = datetime.now(TZ).date()
     progs, vis = [], set()
