@@ -1,12 +1,12 @@
-from pathlib import Path
+import html
 import re
 import unicodedata
+from pathlib import Path
+from urllib.request import Request, urlopen
 
+URL_GUIA = "https://tvguia.info"
 RE_BLOQUE = re.compile(r"(?:#?\s*EXTINF\s*:)([^\r\n]+)", re.I)
-RE_TVG_ID = re.compile(
-    r"""tvg[-\s]+id\s*=\s*\\?["'”]([^"'”\\]+)""",
-    re.I,
-)
+RE_TVG_ID = re.compile(r'tvg[-\s]+id\s*=\s*\\?"([^"\\]+)', re.I)
 RE_SUFIJOS = re.compile(r"\s+(hd|fhd|uhd|4k|sd|hdr|hevc)$", re.I)
 RE_DOMINIO = re.compile(r"\.(es|hn|us|cr)$", re.I)
 
@@ -24,6 +24,7 @@ ALIAS_WEB = {
     "qello concerts": "Qello concerts",
 }
 
+
 def norm(texto: str) -> str:
     sin_tildes = "".join(
         c for c in unicodedata.normalize("NFD", texto.lower())
@@ -31,10 +32,24 @@ def norm(texto: str) -> str:
     )
     return re.sub(r"\s+", " ", sin_tildes).strip()
 
-def nombre_para_tvguia(tvg_id: str) -> str:
+
+def cargar_catalogo_tvguia() -> dict[str, str]:
+    req = Request(URL_GUIA, headers={"User-Agent": "Mozilla/5.0"})
+    bruto = urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+    plano = html.unescape(re.sub(r"<[^>]+>", "\n", bruto))
+    return {
+        norm(nombre): nombre.strip()
+        for nombre in re.findall(r"Programaci[oó]n de ([^\r\n<]+)", plano)
+        if nombre.strip()
+    }
+
+
+def nombre_para_tvguia(tvg_id: str, catalogo: dict[str, str]) -> str | None:
     limpio = RE_DOMINIO.sub("", tvg_id.strip())
     limpio = RE_SUFIJOS.sub("", limpio).strip()
-    return ALIAS_WEB.get(norm(limpio), limpio)
+    candidato = ALIAS_WEB.get(norm(limpio), limpio)
+    return catalogo.get(norm(candidato))
+
 
 def generar_canales(ruta_m3u: str = "lista.m3u", salida: str = "canales.txt") -> None:
     archivo = Path(ruta_m3u)
@@ -44,8 +59,9 @@ def generar_canales(ruta_m3u: str = "lista.m3u", salida: str = "canales.txt") ->
             raise FileNotFoundError("No se encontró ningún archivo .m3u en el repo.")
         archivo = encontrados[0]
 
+    catalogo = cargar_catalogo_tvguia()
     crudo = archivo.read_text(encoding="utf-8", errors="ignore")
-    crudo = crudo.replace("”", '"').replace("“", '"')
+    crudo = crudo.replace("\r\n", "\n").replace("\r", "\n")
     crudo = re.sub(r"(?<!\n)(#?\s*EXTINF\s*:)", r"\n\1", crudo, flags=re.I)
 
     mapeo: dict[str, str] = {}
@@ -57,15 +73,19 @@ def generar_canales(ruta_m3u: str = "lista.m3u", salida: str = "canales.txt") ->
             tvg_id = cabecera.rsplit(",", 1)[-1].strip()
         else:
             continue
+
         if tvg_id and tvg_id not in mapeo:
-            mapeo[tvg_id] = nombre_para_tvguia(tvg_id)
+            oficial = nombre_para_tvguia(tvg_id, catalogo)
+            if oficial:
+                mapeo[tvg_id] = oficial
 
     if not mapeo:
-        raise SystemExit(f"0 canales detectados en {archivo.name} ({len(crudo)} bytes)")
+        raise SystemExit(f"0 canales coincidentes con tvguia.info en {archivo.name}")
 
     lineas = [f"{web} = {tvg_id}" for tvg_id, web in mapeo.items()]
     Path(salida).write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    print(f"Generado {salida} con {len(lineas)} canales únicos desde {archivo.name}")
+    print(f"Generado {salida} con {len(lineas)} canales de tvguia.info desde {archivo.name}")
+
 
 if __name__ == "__main__":
     generar_canales()
