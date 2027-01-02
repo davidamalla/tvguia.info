@@ -19,32 +19,17 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias
         run: pip install requests beautifulsoup4 lxml
-      - name: Generar canales.txt desde Secret
-        env:
-          M3U_CONTENT: ${{ secrets.M3U_CONTENT }}
-          M3U_URL: ${{ secrets.M3U_URL }}
-        run: |
-          if [ -n "$M3U_CONTENT" ]; then
-            printf '%s\n' "$M3U_CONTENT" > lista.m3u
-          elif [ -n "$M3U_URL" ]; then
-            URL_LIMPIA="$(printf '%s' "$M3U_URL" | tr -d '\r\n' | sed -e 's/^[[:space:]"]*//' -e 's/[[:space:]"]*$//')"
-            curl -fsSL "$URL_LIMPIA" -o lista.m3u
-          fi
-          if [ -f lista.m3u ]; then
-            python m3u_a_canales.py
-            rm -f lista.m3u
-          fi
       - name: Guardar copia previa para ultimas 24h
         run: "[ -f epg.xml.gz ] && cp epg.xml.gz epg_prev.xml.gz || true"
       - name: Generar epg.xml y epg.xml.gz
         run: python generar_epg.py
-      - name: Limpiar canales.txt temporal
-        run: rm -f canales.txt
       - name: Fusionar ultimas 24 horas previas
         run: |
           python - <<'PY'
           from datetime import datetime, timedelta
-          import gzip, os, xml.etree.ElementTree as ET
+          import gzip
+          import os
+          import xml.etree.ElementTree as ET
           from zoneinfo import ZoneInfo
 
           if not os.path.exists("epg_prev.xml.gz"):
@@ -82,12 +67,10 @@ jobs:
       - name: Publicar en el repositorio
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add epg.xml epg.xml.gz
           if ! git diff --cached --quiet; then
             git commit -m "Actualizar EPG XMLTV"
             git pull --rebase --autostash origin main
             git push origin main
           fi
-
-
